@@ -26,6 +26,7 @@
 |---|---------|--------|------|
 | 10 | [Coding Practices](10-coding-practices/_index_zh.md) | 代码风格：命名 / 类型 / 错误 / 日志 / 注释 / 测试 / 依赖 / 语言惯用法 | 活跃 |
 | 11 | [Governance](11-governance/_index_zh.md) | 角色 × 权限矩阵；commit/push 策略；profile 边界；升级 | 活跃 |
+| 12 | [Pre-Execution Guard](12-pre-execution-guard/_index_zh.md) | 工具层执行：在未授权写入到达生产前拦截 | 活跃 |
 
 ## 跨主题索引（90–99）
 

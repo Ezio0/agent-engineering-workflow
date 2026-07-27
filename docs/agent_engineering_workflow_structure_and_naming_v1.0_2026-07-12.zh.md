@@ -29,8 +29,9 @@
     ├── 06-implementation/
     ├── 07-review/
     ├── 08-commit/
-    ├── 10-coding-practices/        # 横向主题
-    ├── 11-governance/              # 横向主题
+    ├── 10-coding-practices/        # 横向
+    ├── 11-governance/              # 横向
+    ├── 12-pre-execution-guard/     # 横向
     ├── 05-multi-agent-coordination/  # 横向主题
     ├── 90-pitfalls/                # 跨主题索引
     ├── <project>_structure_and_naming_v1.0_<date>.en.md  # 本文档（英文）

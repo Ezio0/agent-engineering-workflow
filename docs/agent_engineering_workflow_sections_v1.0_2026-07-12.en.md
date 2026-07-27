@@ -26,6 +26,7 @@ This is the top-level navigation index for the `agent-engineering-workflow` hand
 |---|---------|-----------|--------|
 | 10 | [Coding Practices](10-coding-practices/_index_en.md) | Code style: naming / types / errors / logging / comments / tests / deps / language idioms | Active |
 | 11 | [Governance](11-governance/_index_en.md) | Roles × authority matrix; commit/push policy; profile boundaries; escalation | Active |
+| 12 | [Pre-Execution Guard](12-pre-execution-guard/_index_en.md) | Tool-level enforcement: intercept unauthorized writes before they reach production | Active |
 
 ## Cross-Topic Indexes (90–99)
 

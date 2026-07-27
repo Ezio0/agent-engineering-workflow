@@ -31,6 +31,7 @@ Every project has a top-level `docs/` directory. Inside, **one folder per workfl
     ├── 08-commit/
     ├── 10-coding-practices/        # cross-cutting
     ├── 11-governance/              # cross-cutting
+    ├── 12-pre-execution-guard/     # cross-cutting
     ├── 05-multi-agent-coordination/  # cross-cutting
     ├── 90-pitfalls/                # cross-topic index
     ├── <project>_structure_and_naming_v1.0_<date>.en.md  # this document
