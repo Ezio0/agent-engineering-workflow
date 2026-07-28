@@ -1,5 +1,9 @@
 # 07 — Review
 
+> **Superseded for active use by**
+> [`docs/workflow/core-lifecycle.md`](../workflow/core-lifecycle.md).
+> Active Review is anchored to a Candidate ID before commit.
+
 > **Status**: Active
 > **Last reviewed**: 2026-07-12
 > **Related**: [中文版](_index_zh.md)

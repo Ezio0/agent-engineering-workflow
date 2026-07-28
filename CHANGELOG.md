@@ -9,6 +9,37 @@ For the Chinese version, see [`CHANGELOG.zh.md`](CHANGELOG.zh.md).
 
 ---
 
+## [3.0.0] - 2026-07-27
+
+### Changed
+
+- Replaced conflicting Tier definitions with a versioned JSON Policy.
+- Replaced modification-time artifact discovery with an explicit project
+  Manifest.
+- Replaced commit-first Review evidence with Candidate ID → Review →
+  authorized commit → Commit Receipt.
+- Defined one platform-neutral role model and moved Hermes, Codex, Claude Code,
+  and OpenClaw mechanics into separate mappings.
+- Replaced personal and fictional actors in active examples and Skills with
+  engineering/product roles.
+
+### Added
+
+- Platform-neutral engine modules under `core/`.
+- Public `scripts/check_workflow.py` CLI.
+- Incident-first T3 follow-up audit.
+- Executable T1 and T2 fixtures.
+- Unit, integration, fixture, repository, and bilingual CI checks.
+- Approved PRD, Spec, Impact Analysis, implementation plan, test design, and
+  two architecture decisions for the stabilization.
+
+### Fixed
+
+- Bilingual heading checks now inspect real language pairs.
+- Nine previously hidden heading mismatches in historical templates and
+  checklists.
+- The repository now passes its own declared T2 check.
+
 ## [1.0.0] - 2026-07-12
 
 ### Added / 新增

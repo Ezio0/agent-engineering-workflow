@@ -9,7 +9,7 @@ The Kanban dispatcher owns spawn cadence (Pitfall #24). For one-off manual worke
 
 ```bash
 # ❌ WRONG — `agent` is not a subcommand (returns usage + "invalid choice: 'agent'")
-hermes -p ezio-infinite agent --prompt "..."        # bash: usage error, exit 2
+hermes -p worker-profile-a agent --prompt "..."        # bash: usage error, exit 2
 
 # ✅ ONE-OFF MANUAL: chat with -q (non-interactive single-query mode)
 HOME=/Users/ezio /Users/ezio/.hermes/hermes-agent/venv/bin/hermes \
@@ -18,11 +18,11 @@ HOME=/Users/ezio /Users/ezio/.hermes/hermes-agent/venv/bin/hermes \
   chat -q "work kanban task <task_id>"
 
 # ✅ THE SAME COMMAND the Kanban dispatcher runs (canonical)
-hermes -p ezio-infinite --accept-hooks --skills kanban-worker \
+hermes -p worker-profile-a --accept-hooks --skills kanban-worker \
   chat -q "work kanban task t_dc98c8b5"
 ```
 
-**Why the `HOME=/Users/ezio` prefix matters**: Hermes profiles are isolated by `HOME`. Without the explicit prefix, the spawned process inherits a sandboxed `HOME` (e.g. `~/.hermes/profiles/ezio-zero/home/`) and can't find the profile's `.env`, `config.yaml`, or skills. Always set `HOME=/Users/ezio` when invoking hermes from a CLI/orchestrator context.
+**Why the `HOME=/Users/ezio` prefix matters**: Hermes profiles are isolated by `HOME`. Without the explicit prefix, the spawned process inherits a sandboxed `HOME` (e.g. `~/.hermes/profiles/coordinator-profile/home/`) and can't find the profile's `.env`, `config.yaml`, or skills. Always set `HOME=/Users/ezio` when invoking hermes from a CLI/orchestrator context.
 
 **Full CLI surface for Kanban** (use these instead of `sqlite3 UPDATE` per Pitfall #29):
 
@@ -62,7 +62,7 @@ hermes kanban --board {board_slug} show <task_id>  # should show new run + spawn
 
 **Reassign on a `running` task requires block→unblock dance**: `hermes kanban reassign <id> <profile>` fails with "cannot reassign... pass --reclaim" when the task is `running` (daemon auto-spawned). Even `reassign <id> <profile> --reclaim` fails. The workaround: `hermes kanban --board {board_slug} block <id> "reassigning"` → `hermes kanban --board {board_slug} unblock <id>` → `hermes kanban --board {board_slug} reassign <id> <new-profile>`. This drops the task back to `ready` (not `running`), making reassign succeed. With the `--initial-status blocked` Rule 1 (v1.13.0), new tasks won't hit this — but legacy tasks created before the rule change may still be in `running` when reassignment is needed.
 
-**`kanban unblock` transitions to `ready`, NOT `todo` — daemon auto-spawns** (fired 2026-07-13 t_64ae3609): The CLI `hermes kanban unblock <id>` moves the task to `ready` status, which the daemon treats as spawnable. Within seconds the dispatcher claims and spawns a worker. To place a task in `todo` (visible on board but NOT spawnable), use SQL: `sqlite3 ~/.hermes/kanban/boards/{board_slug}/kanban.db "UPDATE tasks SET status='todo' WHERE id='t_X'"`. The `todo` status is the intended "waiting for agent pickup" state; `ready` is the "daemon may spawn" state. This distinction matters because the new lifecycle (v1.13.0+) has zero create tasks as `blocked`, Ezio unblocks to `todo` for manual assignment, and the claiming agent flips to `running` — but `kanban unblock` skips `todo` entirely and goes straight to `ready`.
+**`kanban unblock` transitions to `ready`, NOT `todo` — daemon auto-spawns** (fired 2026-07-13 t_64ae3609): The CLI `hermes kanban unblock <id>` moves the task to `ready` status, which the daemon treats as spawnable. Within seconds the dispatcher claims and spawns a worker. To place a task in `todo` (visible on board but NOT spawnable), use SQL: `sqlite3 ~/.hermes/kanban/boards/{board_slug}/kanban.db "UPDATE tasks SET status='todo' WHERE id='t_X'"`. The `todo` status is the intended "waiting for agent pickup" state; `ready` is the "daemon may spawn" state. This distinction matters because the new lifecycle (v1.13.0+) has zero create tasks as `blocked`, human owner unblocks to `todo` for manual assignment, and the claiming agent flips to `running` — but `kanban unblock` skips `todo` entirely and goes straight to `ready`.
 
 **Board scope — `--board` flag goes BEFORE the subcommand, not after** (fired 2026-07-13): `hermes kanban boards switch {board_slug}` reports "Active board is now '{board_slug}'" but subsequent `hermes kanban ls` calls may still show the `default` board (the switch does not reliably persist across separate process invocations). The `--board` flag is a parent-level option on `hermes kanban`, NOT a subcommand option:
 
@@ -104,4 +104,4 @@ This is the most reliable path — no flag placement ambiguity, no switch persis
 
 **Cross-reference**: Pitfall #24 (dispatcher auto-claims; not a manual command), Pitfall #29 (direct `sqlite3 UPDATE` skips audit). Use the CLI as the canonical surface; reserve SQLite for Pitfall #26 source-of-truth and retroactive audit fixups.
 
-**Skill sync**: after any patch to this skill, sync to all profiles via `scripts/sync-to-profiles.sh` (copies SKILL.md from ezio-zero to infinite/quarter/half + verifies MD5).
+**Skill sync**: after any patch to this skill, sync to all profiles via `scripts/sync-to-profiles.sh` (copies SKILL.md from coordinator-profile to infinite/quarter/half + verifies MD5).

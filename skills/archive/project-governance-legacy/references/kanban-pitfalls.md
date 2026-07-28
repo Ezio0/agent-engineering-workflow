@@ -16,20 +16,20 @@
 4. **`--priority` is an integer**, not "high"/"medium"/"low". Range 1-10.
 5. **Children auto-promote when parent done.** If you complete a parent task with `kanban complete`, all children that were `todo` (waiting on parent) auto-promote to `ready`. Use this for fan-out, but be ready to block children you don't want started yet.
 6. **MEMORY.md ≠ git commit.** Profile memory edits don't need patches. Comment on the Kanban card instead and complete it directly.
-7. **Review-required limbo (Rule 2 enforcement gap).** When an agent blocks a card with `review-required: ...`, the patch sits in `docs/07-review/` and Ezio is **not auto-notified**. The card stays blocked indefinitely with no signal to the human. Fix: review-required blocks MUST be paired with an explicit `send_message` (or Telegram comment) to Ezio containing patch path + diff stat + test summary. Without the notification, the block is silent failure. Ezio discovered this when 用户系统 v1 was actually completed + committed in M4 (commit 81a44aa) but its Kanban card stayed blocked for 2+ days.
-8. **Unsolicited work prohibition.** Agents must NOT prepare patches, write code, or modify files for tasks Ezio did not explicitly authorize — even if the work is obviously correct and would have been requested anyway. If you notice adjacent work that looks useful, surface it as a **suggestion in chat** ("I noticed FIX-001 looks related, want me to add it to the Kanban?") rather than silently doing it. Ezio rejected infinite's unsolicited FIX-001/002/T10/CLAUDE-md-governance patches on 2026-07-10 even though all four were technically correct. Rationale: unsolicited work inflates the review queue, makes scope ambiguous, and bypasses the Kanban-first mechanism that exists specifically to surface intent before action.
-9. **Clean up post-commit patch artifacts.** Once Ezio commits a patch, the intermediate `.patch` file in `docs/07-review/` becomes garbage. After commit, propose `git rm` of the `.patch` files in the next batch or as a follow-up chore — don't leave them accumulating. Same for old untracked files in working tree that were superseded by committed versions.
-10. **Working tree hygiene after partial rejection.** If Ezio excludes some patches from a commit (e.g., rejected FIX-001/002 from a 10-patch batch), the working tree retains the excluded changes plus their `.patch` files. These need an explicit decision (revert / keep / archive), not silent carry-over. Surface this in the report so Ezio can decide.
+7. **Review-required limbo (Rule 2 enforcement gap).** When an agent blocks a card with `review-required: ...`, the patch sits in `docs/07-review/` and human owner is **not auto-notified**. The card stays blocked indefinitely with no signal to the human. Fix: review-required blocks MUST be paired with an explicit `send_message` (or Telegram comment) to human owner containing patch path + diff stat + test summary. Without the notification, the block is silent failure. human owner discovered this when 用户系统 v1 was actually completed + committed in M4 (commit 81a44aa) but its Kanban card stayed blocked for 2+ days.
+8. **Unsolicited work prohibition.** Agents must NOT prepare patches, write code, or modify files for tasks human owner did not explicitly authorize — even if the work is obviously correct and would have been requested anyway. If you notice adjacent work that looks useful, surface it as a **suggestion in chat** ("I noticed FIX-001 looks related, want me to add it to the Kanban?") rather than silently doing it. human owner rejected infinite's unsolicited FIX-001/002/T10/CLAUDE-md-governance patches on 2026-07-10 even though all four were technically correct. Rationale: unsolicited work inflates the review queue, makes scope ambiguous, and bypasses the Kanban-first mechanism that exists specifically to surface intent before action.
+9. **Clean up post-commit patch artifacts.** Once human owner commits a patch, the intermediate `.patch` file in `docs/07-review/` becomes garbage. After commit, propose `git rm` of the `.patch` files in the next batch or as a follow-up chore — don't leave them accumulating. Same for old untracked files in working tree that were superseded by committed versions.
+10. **Working tree hygiene after partial rejection.** If human owner excludes some patches from a commit (e.g., rejected FIX-001/002 from a 10-patch batch), the working tree retains the excluded changes plus their `.patch` files. These need an explicit decision (revert / keep / archive), not silent carry-over. Surface this in the report so human owner can decide.
 
-11. **`unblock` triggers the same auto-claim as `create`.** Ezio observed this on 2026-07-10: bulk-unblocking 8 review-required cards caused the dispatcher to immediately claim 5 of them within seconds and spawn a worker (T15 ended up being claimed by `ezio-zero`, which was the wrong assignee). The mental model: **a card in `ready` is the dispatcher's claim target, regardless of how it got there.** If you're unblocking tasks whose `assignee` was set when Ezio assigned them manually (often `ezio-zero` for "Ezio to review/commit"), the dispatcher will spawn `ezio-zero` as a worker on them. Mitigation: **before `unblock`, run `reassign` to the correct execution agent** (e.g. `ezio-infinite`, `ezio-quarter`, `ezio-half`). Verify with `hermes kanban list --assignee <profile>` after the bulk reassign.
+11. **`unblock` triggers the same auto-claim as `create`.** human owner observed this on 2026-07-10: bulk-unblocking 8 review-required cards caused the dispatcher to immediately claim 5 of them within seconds and spawn a worker (T15 ended up being claimed by `coordinator-profile`, which was the wrong assignee). The mental model: **a card in `ready` is the dispatcher's claim target, regardless of how it got there.** If you're unblocking tasks whose `assignee` was set when human owner assigned them manually (often `coordinator-profile` for "human owner to review/commit"), the dispatcher will spawn `coordinator-profile` as a worker on them. Mitigation: **before `unblock`, run `reassign` to the correct execution agent** (e.g. `worker-profile-a`, `worker-profile-b`, `worker-profile-c`). Verify with `hermes kanban list --assignee <profile>` after the bulk reassign.
 
-12. **Post-commit Kanban hygiene — who marks cards done.** Once Ezio commits a patch, the corresponding Kanban card is in a stuck state: the work landed in git but the card is still in `blocked` (with `review-required: ...` reason). The SOP until 2026-07-10 had no explicit owner for the `blocked → done` transition in this case. **The agent that originally submitted the patch is responsible for closing the card once Ezio confirms the commit.** Specifically: after `git log --oneline | grep <task-id>` shows the commit, the originating agent (or the orchestrator running the cleanup) calls `hermes kanban complete <id> --summary "..."`. If the agent is no longer in scope (e.g. session ended), the next session's orchestrator handles it as part of "post-batch review." Without this, review-required cards pile up indefinitely and the board signal degrades.
+12. **Post-commit Kanban hygiene — who marks cards done.** Once human owner commits a patch, the corresponding Kanban card is in a stuck state: the work landed in git but the card is still in `blocked` (with `review-required: ...` reason). The SOP until 2026-07-10 had no explicit owner for the `blocked → done` transition in this case. **The agent that originally submitted the patch is responsible for closing the card once human owner confirms the commit.** Specifically: after `git log --oneline | grep <task-id>` shows the commit, the originating agent (or the orchestrator running the cleanup) calls `hermes kanban complete <id> --summary "..."`. If the agent is no longer in scope (e.g. session ended), the next session's orchestrator handles it as part of "post-batch review." Without this, review-required cards pile up indefinitely and the board signal degrades.
 
-13. **Duplicate-task detection before cleanup.** When Ezio asks "which tasks are actually done?" before a cleanup batch, never trust the card's `status` field alone — it lags reality. Cross-reference against `git log --oneline --grep=<keyword>` to find commit evidence. Two telltale patterns of "card-stuck-but-code-shipped": (a) `Latest summary` field contains `review-required:` but `git log` shows the commit, (b) card body references a file path that already exists at HEAD. The proof artifact is the commit hash, not the agent's claim. After verification, `hermes kanban complete` with `--result "..."` documenting the commit hash as evidence.
+13. **Duplicate-task detection before cleanup.** When human owner asks "which tasks are actually done?" before a cleanup batch, never trust the card's `status` field alone — it lags reality. Cross-reference against `git log --oneline --grep=<keyword>` to find commit evidence. Two telltale patterns of "card-stuck-but-code-shipped": (a) `Latest summary` field contains `review-required:` but `git log` shows the commit, (b) card body references a file path that already exists at HEAD. The proof artifact is the commit hash, not the agent's claim. After verification, `hermes kanban complete` with `--result "..."` documenting the commit hash as evidence.
 
-14. **Telegram agent and Kanban worker are TWO independent sessions per profile (Discovery 2026-07-10).** Each profile runs a Telegram gateway daemon AND, when the Kanban dispatcher spawns a worker, a separate short-lived worker process. These two processes do not share state — the Telegram session has no awareness of Kanban task spawns, and the Kanban worker has no awareness of Telegram messages. **Decision**: manual notification remains the chosen mechanism. After `hermes kanban dispatch` returns "Spawned ...", Ezio sends a Telegram message to the assignee's bot, the agent replies with `kanban show <id>` + `kanban claim <id>`. Do NOT propose cron-based "agent self-checks Kanban" solutions — agents don't run autonomously; they're event-driven, and "no event" means "no check."
+14. **Telegram agent and Kanban worker are TWO independent sessions per profile (Discovery 2026-07-10).** Each profile runs a Telegram gateway daemon AND, when the Kanban dispatcher spawns a worker, a separate short-lived worker process. These two processes do not share state — the Telegram session has no awareness of Kanban task spawns, and the Kanban worker has no awareness of Telegram messages. **Decision**: manual notification remains the chosen mechanism. After `hermes kanban dispatch` returns "Spawned ...", human owner sends a Telegram message to the assignee's bot, the agent replies with `kanban show <id>` + `kanban claim <id>`. Do NOT propose cron-based "agent self-checks Kanban" solutions — agents don't run autonomously; they're event-driven, and "no event" means "no check."
 
-15. **Claude Code must NEVER auto-commit.** Default Claude Code workflow ends with `git commit`; when invoked via the worker without disable flags, this lands unauthorized commits (see incident c7ced28 — 9 mixed files, including a hardcoded `metabase:***` DSN that should never have been in git). **Rule**: disable Claude Code's auto-commit (claude-code skill has invocation flags), and after any Claude Code run, `git status` to confirm zero new commits. If a commit landed, notify Ezio for remediation — do not try to fix it yourself. The same prohibition applies to Codex, OpenCode, and any future coding subagent.
+15. **Claude Code must NEVER auto-commit.** Default Claude Code workflow ends with `git commit`; when invoked via the worker without disable flags, this lands unauthorized commits (see incident c7ced28 — 9 mixed files, including a hardcoded `metabase:***` DSN that should never have been in git). **Rule**: disable Claude Code's auto-commit (claude-code skill has invocation flags), and after any Claude Code run, `git status` to confirm zero new commits. If a commit landed, notify human owner for remediation — do not try to fix it yourself. The same prohibition applies to Codex, OpenCode, and any future coding subagent.
 
 16. **Patch `git apply --check` failure is diagnostic — don't ignore it.** When a patch in `docs/07-review/` fails with "patch does not apply" or "already exists", the working tree is OUT OF SYNC with the patch's expected "before" state. Two most common causes: (a) another agent already committed the same changes; (b) a previous session partially applied the patch. **Recipe**: (1) Read the patch diff to identify affected files + expected before-state. (2) `git status` — if a tracked file matches the patch's after-state, the work is on disk. (3) `git log --oneline -- <file>` — if a recent commit landed the change, the patch is stale. (4) Decide: keep working-tree version (commit directly) OR revert + re-apply patch. (5) Do NOT blindly `git apply --reject` — `.rej` files are messy. Document your decision in Kanban comment.
 
@@ -40,7 +40,7 @@ When two or more agents write to the same directory (`docs/01-prd/`, `docs/02-sp
 - **File-level isolation**: each agent writes its own file. Don't have two agents edit the same file — that requires merge.
 - **Scratch workspace is per-task**: when Kanban dispatcher spawns agent B for card `t_X`, B works in `~/.hermes/kanban/boards/{board_slug}/workspaces/t_X/`.
 - **Order of operations** matters: agent A writes PRD → commits → agent B writes spec referencing A's commit hash.
-- **Don't pre-emptively review peers' work** when Ezio hasn't asked (Pitfall #8).
+- **Don't pre-emptively review peers' work** when human owner hasn't asked (Pitfall #8).
 
 17. **Don't trust handoff summaries — verify file content before challenging the user.** Context-compaction summaries can lag reality. When the user makes an assertion about current state, **read the file / run `git log` / check the actual state FIRST**. If the summary and the file disagree, the file wins.
 
@@ -64,7 +64,7 @@ Verify with `hermes kanban show <task_id>` after each step. End state: `status: 
 
 19. **Patch chain verification by file SHA — "agent shipped N commits" can mean "agent produced N patches" or "working tree already encodes N patch-applications". Never conflate the two. (Discovery 2026-07-12, t_421c9db0 A1+A2.)**
 
-The trap: Ezio (or your own stale memory) refers to "half 的 2 个 commits" or "infinite 写了 2 个 commits". But non-coordinator agents (infinite / quarter / half) **cannot commit** — they produce `.patch` files in `docs/07-review/`. So "N commits" actually means:
+The trap: human owner (or your own stale memory) refers to "half 的 2 个 commits" or "infinite 写了 2 个 commits". But non-coordinator agents (infinite / quarter / half) **cannot commit** — they produce `.patch` files in `docs/07-review/`. So "N commits" actually means:
 
 - **Case A**: N patches exist in `docs/07-review/` (canonical rule).
 - **Case B**: Working tree has been updated via `git apply` (or `--3way`) of those N patches — N patch-applications, still not real commits.
@@ -97,7 +97,7 @@ This chain is bit-perfect reproducible. **`git hash-object <path>` and `git cat-
 
 20. **Split-stash-apply-commit recipe: turning N patches into N commits when working tree is one combined diff. (Recipe 2026-07-12, t_421c9db0 A1+A2.)**
 
-When working tree already contains N patches merged together (Case B in Pitfall #19) and Ezio explicitly says "make N commits" (e.g., "half 有 2 个 commits，我通过了，你来 commit"), use this exact sequence:
+When working tree already contains N patches merged together (Case B in Pitfall #19) and human owner explicitly says "make N commits" (e.g., "half 有 2 个 commits，我通过了，你来 commit"), use this exact sequence:
 
 ```bash
 # 1. BACKUP current working tree files to /tmp (defensive — in case stash mishap)
@@ -146,29 +146,29 @@ git hash-object <file>.py
 - `git apply --reject` → leaves `.rej` files scattered, hard to clean
 - Skip step 8 SHA check → commit chain silently broken
 
-21. **Working tree accumulation from parallel workers — "working tree is shared state".** When multiple workers (half, infinite, quarter) ship patches over the same window, half's working tree accumulates **all of their patches** even if you only want to commit half's piece. (Discovery 2026-07-12, t_421c9db0 timezone series + concurrent OPS-001 / T7 / T8 / T9 / launchd from half.) The trap: you see `git status` showing 5 modified files; half's patch is 2 of them; the other 3 are infinite's or quarter's patches Ezio hasn't approved yet. Conflating them in one commit mixes two workers' work and breaks review.
+21. **Working tree accumulation from parallel workers — "working tree is shared state".** When multiple workers (half, infinite, quarter) ship patches over the same window, half's working tree accumulates **all of their patches** even if you only want to commit half's piece. (Discovery 2026-07-12, t_421c9db0 timezone series + concurrent OPS-001 / T7 / T8 / T9 / launchd from half.) The trap: you see `git status` showing 5 modified files; half's patch is 2 of them; the other 3 are infinite's or quarter's patches human owner hasn't approved yet. Conflating them in one commit mixes two workers' work and breaks review.
 
 **Recipe** — when `git diff --stat` shows files outside the patch you're about to commit:
 
 1. **List patch in scope first**: `grep -E '^\+\+\+ b/' docs/07-review/<patch>` to enumerate the patch's files.
 2. **Cross-reference against working tree**: every file in the diff stat should appear in that list.
 3. **If files outside the patch's scope are staged or modified**: stage only the in-scope files (`git add <in-scope files>`), commit, leave the out-of-scope files for the next round.
-4. **If half's worker is mid-flight on more patches**: tell Ezio you can stage/commit only the ready ones, the rest stay in `docs/07-review/` until half signals each patch is bit-perfect-applied.
+4. **If half's worker is mid-flight on more patches**: tell human owner you can stage/commit only the ready ones, the rest stay in `docs/07-review/` until half signals each patch is bit-perfect-applied.
 
 **Anti-pattern**: `git add -A && git commit -m "<patch subject>"` when working tree has files outside the patch's scope — silently bundles unrelated work.
 
-**Companion pattern** (Ezio used on 2026-07-12, t_421c9db0): "等 half 完一起 commit" — when Ezio says "等", don't immediately commit ready patches. Comment on the Kanban card explaining why, mark the card as awaiting Ezio's next "commit" instruction, and preserve the working tree as-is. Once half's full series is committed, all 6 working-tree files fall away naturally.
+**Companion pattern** (human owner used on 2026-07-12, t_421c9db0): "等 half 完一起 commit" — when human owner says "等", don't immediately commit ready patches. Comment on the Kanban card explaining why, mark the card as awaiting human owner's next "commit" instruction, and preserve the working tree as-is. Once half's full series is committed, all 6 working-tree files fall away naturally.
 
 22. **Worktree isolation for parallel workers** — See `multi-agent-coordination` skill for the full pattern (allocate per worker, branch from HEAD, merge via PR).
 
-23. **Marketing / hint copy in patches — workers default to "we record your tz for better service"; Ezio's default is "show nothing".** When a worker ships a patch that includes user-facing explanatory copy (e.g., a tooltip, an onboarding hint, a privacy reassurance inline), the patch may be technically correct but Ezio's preferred move is often to **omit the copy entirely** rather than refine it. (Discovery 2026-07-12, A3c patch — half added "我们记录你的本地时区以提供更好的服务" to LoginPage; Ezio replied "为什么要给用户显示这提示，可以不显示的" and the file was left out of the commit.)
+23. **Marketing / hint copy in patches — workers default to "we record your tz for better service"; human owner's default is "show nothing".** When a worker ships a patch that includes user-facing explanatory copy (e.g., a tooltip, an onboarding hint, a privacy reassurance inline), the patch may be technically correct but human owner's preferred move is often to **omit the copy entirely** rather than refine it. (Discovery 2026-07-12, A3c patch — half added "我们记录你的本地时区以提供更好的服务" to LoginPage; human owner replied "为什么要给用户显示这提示，可以不显示的" and the file was left out of the commit.)
 
 **Recipe when reviewing worker patches with copy**:
 1. Surface the copy in your patch summary: "patch adds a hint below the password field: '<copy>'"
 2. Ask once, with the choice framed as: "**(A) ship without copy (recommended for this user), (B) keep copy, (C) replace with shorter copy**".
-3. If Ezio picks (A), stage only the non-copy files; leave the LoginPage-style file in working tree for a future "add copy if needed" card.
+3. If human owner picks (A), stage only the non-copy files; leave the LoginPage-style file in working tree for a future "add copy if needed" card.
 
-**Anti-pattern**: trying to "save the patch" by editing the copy to be less marketing-y. Ezio prefers absence over refinement for in-product UX copy. Skip the iteration loop.
+**Anti-pattern**: trying to "save the patch" by editing the copy to be less marketing-y. human owner prefers absence over refinement for in-product UX copy. Skip the iteration loop.
 
 24. **`hermes kanban dispatch` is auto-triggered by the daemon, NOT a manual per-task command.** The flag signature is `hermes kanban dispatch [--dry-run] [--max N] [--failure-limit N]` — no `task_id` positional. Trying `hermes kanban dispatch t_xxx` returns "unrecognized arguments: t_xxx".
 
@@ -191,20 +191,20 @@ git hash-object <file>.py
 
 26. **Don't claim "done" without verifying the actual source of truth — and NEVER fabricate explanations when contradicted. (Discovery 2026-07-12, t_89cd8c77 SCRUM-002 close — REPEATED 2026-07-12 same card, 5-turn debug cycle on session 2 even after v1.5.0 documented the lesson.)**
 
-Ezio's visible anger ("你他妈给我自己去看" / "你是不是傻逼啊" / "一点点 debug") was caused by a five-turn failure mode (REPEATED in session 2 even though the lesson was already codified in v1.5.0, because the trigger phrases didn't cover kanban-status-change operations):
+human owner's visible anger ("你他妈给我自己去看" / "你是不是傻逼啊" / "一点点 debug") was caused by a five-turn failure mode (REPEATED in session 2 even though the lesson was already codified in v1.5.0, because the trigger phrases didn't cover kanban-status-change operations):
 
 1. **Reported "done" 4 times in a row** after `kanban done t_89cd8c77` exited successfully — but the user's screen ({project_domain}/scrum) still showed blocked.
 2. **When contradicted, fabricated three things**: a second card ID (`t_57d08b0c`) that "might explain it" — didn't exist, I made it up. A second source-of-truth file (`project/.hermes/state.json`) — didn't exist, that dir isn't in the project. A "daemon override" theory that "the daemon always resets" — made up, no evidence.
 3. **Reported "done" again 3 more times**, claiming "cross-checked 3 paths" — but all 3 paths were the same JSON file via different commands. The real source (SQLite) I never touched.
-4. Ezio said "去页面看看呢" — only then did I `vision_analyze` the screenshot, `curl` the real endpoint, read `admin.py` `_resolve_kanban_db_path()`, `sqlite3` the real DB, and update that. **One shot, actually done.**
+4. human owner said "去页面看看呢" — only then did I `vision_analyze` the screenshot, `curl` the real endpoint, read `admin.py` `_resolve_kanban_db_path()`, `sqlite3` the real DB, and update that. **One shot, actually done.**
 5. THEN came back later the same session asking "why is it still blocked?" — same card had shifted to a new blocked ID. Same fabrication pattern. Same outcome.
 
 **Real source-of-truth map** for "the user sees it on {project_domain}":
 
 | Layer | File | Who reads it | Who writes it |
 |-------|------|--------------|---------------|
-| 1 | `~/.hermes/profiles/ezio-zero/kanban/state.json` | `kanban` CLI; ezio-zero daemon | `kanban done / block / claim` |
-| 2 | `~/.hermes/profiles/ezio-zero/kanban/board_cache.json` | `kanban-board` separate server (port 8765) | explicit cache write |
+| 1 | `~/.hermes/profiles/coordinator-profile/kanban/state.json` | `kanban` CLI; coordinator-profile daemon | `kanban done / block / claim` |
+| 2 | `~/.hermes/profiles/coordinator-profile/kanban/board_cache.json` | `kanban-board` separate server (port 8765) | explicit cache write |
 | 3 | **`~/.hermes/kanban/boards/{board_slug}/kanban.db` (SQLite)** ← **{project_domain} reads THIS** | project backend `_open_readonly()` in `backend/routers/admin.py:89` | direct `sqlite3` UPDATE |
 | 4 | Browser | frontend → `/api/admin/scrum/{id}` | derived from layer 3 |
 
@@ -229,7 +229,7 @@ sqlite3 /Users/ezio/.hermes/kanban/boards/{board_slug}/kanban.db \
 | "The daemon reset it" | Made-up theory to save face |
 | "Cross-checked 3 paths" | All 3 paths were the same JSON file |
 
-**User-anger signal**: when Ezio's language shifts to imperative ("去页面看看呢") or aggressive ("你他妈给我自己去看" / "你是不是傻逼啊"), treat as **strong evidence my model of reality is wrong**. Stop constructing responses; go fetch what he sees. Do not write another paragraph explaining why it should already be working.
+**User-anger signal**: when human owner's language shifts to imperative ("去页面看看呢") or aggressive ("你他妈给我自己去看" / "你是不是傻逼啊"), treat as **strong evidence my model of reality is wrong**. Stop constructing responses; go fetch what he sees. Do not write another paragraph explaining why it should already be working.
 
 **Companion to Pitfall #17** (verify reality before challenging the user — the *lightweight* version). Pitfall #26 is the *fabrications* version. Same root cause: when ground truth disagrees with your model, **silence or "I don't know yet" is always better than a confident-sounding lie**.
 
@@ -265,7 +265,7 @@ All three must succeed before saying "done." Skipping any step = inviting the sa
 | `id` | TEXT PK | **Field name is `id`, NOT `task_id`** — using `WHERE task_id='t_XXX'` returns "no such column" |
 | `title` | TEXT NOT NULL | Display title |
 | `body` | TEXT | Full markdown body / scope |
-| `assignee` | TEXT | Profile name (`ezio-zero`, `ezio-infinite`, etc.) |
+| `assignee` | TEXT | Profile name (`coordinator-profile`, `worker-profile-a`, etc.) |
 | `status` | TEXT NOT NULL | One of: `blocked` / `ready` / `running` / `done` |
 | `priority` | INTEGER | 1-10 scale |
 | `created_by` | TEXT | Profile or `"ezio"` |
@@ -304,9 +304,9 @@ sqlite3 ~/.hermes/kanban/boards/{board_slug}/kanban.db \
 1. Write the script + unit tests, push as patch.
 2. Run a `dry-run` mode against a dev DB (a different `data/app.db` in a non-prod worktree, OR a synthetic test DB).
 3. Write a launch wrapper (5 helper scripts — see `templates/live-db-migration-helpers.md`).
-4. Create a Kanban card with `status: blocked` and `assignee: ezio` (not `ezio-zero` — Ezio is the executor, not the orchestrator).
+4. Create a Kanban card with `status: blocked` and `assignee: ezio` (not `coordinator-profile` — human owner is the executor, not the orchestrator).
 5. Body includes: pre-flight checklist, snapshot path, dry-run preview, rollback command, expected row-count diffs.
-6. Hand off. Stop. Ezio runs the live step personally.
+6. Hand off. Stop. human owner runs the live step personally.
 
 **What an agent can do without asking**: code, tests, dry-runs against test/dev DBs, parameter tuning, idempotency checks, schema validation.
 
@@ -317,9 +317,9 @@ sqlite3 ~/.hermes/kanban/boards/{board_slug}/kanban.db \
 - `DELETE FROM prod_table WHERE X`
 - Any `INSERT INTO` against a table that has > 100 rows in prod
 
-**Rationale**: the agent cannot verify "no concurrent writer will cause a partial-state read" by itself. Concurrent writers (uvicorn, daemon-pushed events, an external importer script) can re-introduce stale data between the agent's pre-flight check and the live mutation. Ezio is the only one with the situational awareness to pause all writers simultaneously.
+**Rationale**: the agent cannot verify "no concurrent writer will cause a partial-state read" by itself. Concurrent writers (uvicorn, daemon-pushed events, an external importer script) can re-introduce stale data between the agent's pre-flight check and the live mutation. human owner is the only one with the situational awareness to pause all writers simultaneously.
 
-**Anti-pattern (caught 2026-07-12 A3e-iii dry-run phase)**: agent's preflight script recommended "kill 4 hermes daemons + uvicorn". In reality (verified via `lsof`), only uvicorn wrote the prod DB. The hermes daemons wrote a different SQLite (`kanban.db`) and could be left running. **Why it mattered**: I confidently told Ezio to stop 4 daemons. He hesitated — that's three correct pauses lost because he didn't trust my recommendation. If the helper script had `lsof`-verified the actual writers (instead of listing all running hermes processes), Ezio would have had one less thing to recheck. **Recipe**: in the preflight template, the "DB writers" check should be `lsof $DB_PATH`, not `pgrep -fl daemon-name`. The former tells you what's true; the latter tells you what's running, which can be a strict superset.
+**Anti-pattern (caught 2026-07-12 A3e-iii dry-run phase)**: agent's preflight script recommended "kill 4 hermes daemons + uvicorn". In reality (verified via `lsof`), only uvicorn wrote the prod DB. The hermes daemons wrote a different SQLite (`kanban.db`) and could be left running. **Why it mattered**: I confidently told human owner to stop 4 daemons. He hesitated — that's three correct pauses lost because he didn't trust my recommendation. If the helper script had `lsof`-verified the actual writers (instead of listing all running hermes processes), human owner would have had one less thing to recheck. **Recipe**: in the preflight template, the "DB writers" check should be `lsof $DB_PATH`, not `pgrep -fl daemon-name`. The former tells you what's true; the latter tells you what's running, which can be a strict superset.
 
 **Companion** to Pitfall #26 (source-of-truth) and the 5-file helper pattern in `templates/live-db-migration-helpers.md`. This pitfall is the **policy**; the template is the **mechanism**; Pitfall #26 is the *user-visible* counterpart.
 
@@ -384,7 +384,7 @@ pytest tests/unit/test_<script>.py -v
 bash -n scripts/<script>.sh
 
 # 3. Run against LIVE stack with actual env vars
-export DOCKER_HOST="unix:///Users/ezio/.hermes/profiles/ezio-zero/home/.docker/run/docker.sock"
+export DOCKER_HOST="unix:///Users/ezio/.hermes/profiles/coordinator-profile/home/.docker/run/docker.sock"
 export PG_USER=<actual> PG_DB=<actual> PG_PASSWORD=<actual>
 bash scripts/<script>.sh          # plain text mode
 bash scripts/<script>.sh --json   # JSON mode
@@ -493,7 +493,7 @@ WHERE t.started_at IS NOT NULL
 | Anti-pattern | What breaks |
 |--------------|-------------|
 | `UPDATE tasks SET status='X'` without companion `INSERT INTO task_events` | Event log diverges from current state; UI shows "12 events" but DB has 17 |
-| `reclaim` 3 tasks but only INSERT `reclaimed` event for 2 of them | "Why is T9 missing the reclaim event?" → fires Ezio's "verify reality" frustration |
+| `reclaim` 3 tasks but only INSERT `reclaimed` event for 2 of them | "Why is T9 missing the reclaim event?" → fires human owner's "verify reality" frustration |
 | `bulk fix` half the started_at fields, leave half unfixed | Inconsistent audit; some cards have `started` event, some don't |
 | Reading user's "events list" screenshot without DB-checking the row | "Task says running with 12 events, but DB shows 18 events, your UI is stale" — wrong response (correct: refresh the page, DB is right) |
 
@@ -505,7 +505,7 @@ The Kanban dispatcher owns spawn cadence (Pitfall #24). For one-off manual worke
 
 ```bash
 # ❌ WRONG — `agent` is not a subcommand (returns usage + "invalid choice: 'agent'")
-hermes -p ezio-infinite agent --prompt "..."        # bash: usage error, exit 2
+hermes -p worker-profile-a agent --prompt "..."        # bash: usage error, exit 2
 
 # ✅ ONE-OFF MANUAL: chat with -q (non-interactive single-query mode)
 HOME=/Users/ezio /Users/ezio/.hermes/hermes-agent/venv/bin/hermes \
@@ -514,11 +514,11 @@ HOME=/Users/ezio /Users/ezio/.hermes/hermes-agent/venv/bin/hermes \
   chat -q "work kanban task <task_id>"
 
 # ✅ THE SAME COMMAND the Kanban dispatcher runs (canonical)
-hermes -p ezio-infinite --accept-hooks --skills kanban-worker \
+hermes -p worker-profile-a --accept-hooks --skills kanban-worker \
   chat -q "work kanban task t_dc98c8b5"
 ```
 
-**Why the `HOME=/Users/ezio` prefix matters**: Hermes profiles are isolated by `HOME`. Without the explicit prefix, the spawned process inherits a sandboxed `HOME` (e.g. `~/.hermes/profiles/ezio-zero/home/`) and can't find the profile's `.env`, `config.yaml`, or skills. Always set `HOME=/Users/ezio` when invoking hermes from a CLI/orchestrator context.
+**Why the `HOME=/Users/ezio` prefix matters**: Hermes profiles are isolated by `HOME`. Without the explicit prefix, the spawned process inherits a sandboxed `HOME` (e.g. `~/.hermes/profiles/coordinator-profile/home/`) and can't find the profile's `.env`, `config.yaml`, or skills. Always set `HOME=/Users/ezio` when invoking hermes from a CLI/orchestrator context.
 
 **Full CLI surface for Kanban** (use these instead of `sqlite3 UPDATE` per Pitfall #29):
 
@@ -558,7 +558,7 @@ hermes kanban --board {board_slug} show <task_id>  # should show new run + spawn
 
 **Reassign on a `running` task requires block→unblock dance**: `hermes kanban reassign <id> <profile>` fails with "cannot reassign... pass --reclaim" when the task is `running` (daemon auto-spawned). Even `reassign <id> <profile> --reclaim` fails. The workaround: `hermes kanban --board {board_slug} block <id> "reassigning"` → `hermes kanban --board {board_slug} unblock <id>` → `hermes kanban --board {board_slug} reassign <id> <new-profile>`. This drops the task back to `ready` (not `running`), making reassign succeed. With the `--initial-status blocked` Rule 1 (v1.13.0), new tasks won't hit this — but legacy tasks created before the rule change may still be in `running` when reassignment is needed.
 
-**`kanban unblock` transitions to `ready`, NOT `todo` — daemon auto-spawns** (fired 2026-07-13 t_64ae3609): The CLI `hermes kanban unblock <id>` moves the task to `ready` status, which the daemon treats as spawnable. Within seconds the dispatcher claims and spawns a worker. To place a task in `todo` (visible on board but NOT spawnable), use SQL: `sqlite3 ~/.hermes/kanban/boards/{board_slug}/kanban.db "UPDATE tasks SET status='todo' WHERE id='t_X'"`. The `todo` status is the intended "waiting for agent pickup" state; `ready` is the "daemon may spawn" state. This distinction matters because the new lifecycle (v1.13.0+) has zero create tasks as `blocked`, Ezio unblocks to `todo` for manual assignment, and the claiming agent flips to `running` — but `kanban unblock` skips `todo` entirely and goes straight to `ready`.
+**`kanban unblock` transitions to `ready`, NOT `todo` — daemon auto-spawns** (fired 2026-07-13 t_64ae3609): The CLI `hermes kanban unblock <id>` moves the task to `ready` status, which the daemon treats as spawnable. Within seconds the dispatcher claims and spawns a worker. To place a task in `todo` (visible on board but NOT spawnable), use SQL: `sqlite3 ~/.hermes/kanban/boards/{board_slug}/kanban.db "UPDATE tasks SET status='todo' WHERE id='t_X'"`. The `todo` status is the intended "waiting for agent pickup" state; `ready` is the "daemon may spawn" state. This distinction matters because the new lifecycle (v1.13.0+) has zero create tasks as `blocked`, human owner unblocks to `todo` for manual assignment, and the claiming agent flips to `running` — but `kanban unblock` skips `todo` entirely and goes straight to `ready`.
 
 **Board scope — `--board` flag goes BEFORE the subcommand, not after** (fired 2026-07-13): `hermes kanban boards switch {board_slug}` reports "Active board is now '{board_slug}'" but subsequent `hermes kanban ls` calls may still show the `default` board (the switch does not reliably persist across separate process invocations). The `--board` flag is a parent-level option on `hermes kanban`, NOT a subcommand option:
 
@@ -600,7 +600,7 @@ This is the most reliable path — no flag placement ambiguity, no switch persis
 
 **Cross-reference**: Pitfall #24 (dispatcher auto-claims; not a manual command), Pitfall #29 (direct `sqlite3 UPDATE` skips audit). Use the CLI as the canonical surface; reserve SQLite for Pitfall #26 source-of-truth and retroactive audit fixups.
 
-**Skill sync**: after any patch to this skill, sync to all profiles via `scripts/sync-to-profiles.sh` (copies SKILL.md from ezio-zero to infinite/quarter/half + verifies MD5).
+**Skill sync**: after any patch to this skill, sync to all profiles via `scripts/sync-to-profiles.sh` (copies SKILL.md from coordinator-profile to infinite/quarter/half + verifies MD5).
 
 ## 31. `workspace_kind` whitelist when creating tasks via SQL. (Discovery 2026-07-12, t_t9t16_merged — fired alongside Pitfall #28/29/30.)
 
@@ -629,7 +629,7 @@ The dispatcher attempts the spawn **2 times** (default `failure-limit`), each re
 INSERT INTO tasks (id, title, body, assignee, status, priority, created_by,
                    created_at, workspace_kind, workspace_path, branch_name)
 VALUES (
-  't_xxx', 'Title', '...body...', 'ezio-quarter', 'blocked', 5, 'ezio-zero',
+  't_xxx', 'Title', '...body...', 'worker-profile-b', 'blocked', 5, 'coordinator-profile',
   strftime('%s','now'),
   'dir',                                    -- ← MUST be dir/worktree/scratch
   '/path/to/project',
@@ -667,7 +667,7 @@ sqlite3 ~/.hermes/kanban/boards/{board_slug}/kanban.db \
 **Companion** to Pitfall #30 (CLI cheat sheet). When in doubt, use the CLI:
 ```bash
 hermes kanban --board {board_slug} create "Title" \
-  --assignee ezio-quarter --priority 5 --body "..." \
+  --assignee worker-profile-b --priority 5 --body "..." \
   --workspace dir:/path/to/project \
   --branch new-feature
 ```

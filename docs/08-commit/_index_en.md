@@ -1,5 +1,10 @@
 # 08 — Commit
 
+> **Superseded for active use by**
+> [`docs/workflow/core-lifecycle.md`](../workflow/core-lifecycle.md).
+> Commit authority is role-based and the final tree is verified by a detached
+> Commit Receipt.
+
 > **Status**: Active
 > **Last reviewed**: 2026-07-12
 > **Related**: [中文版](_index_zh.md)

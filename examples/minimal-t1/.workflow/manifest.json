@@ -1,0 +1,17 @@
+{
+  "schema_version": "1.0",
+  "workflow_version": "3.0.0",
+  "task_id": "EXAMPLE-T1",
+  "tier_decision": {
+    "declared": "T1",
+    "suggested": "T1",
+    "approved_by_role": "human-owner",
+    "approved_at": "2026-07-27T00:00:00Z"
+  },
+  "artifacts": {
+    "lean_scope": [
+      "docs/lean-scope.md"
+    ]
+  },
+  "incidents": []
+}

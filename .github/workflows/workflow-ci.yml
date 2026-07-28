@@ -1,0 +1,46 @@
+name: Workflow CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install test dependency
+        run: python -m pip install pytest
+
+      - name: Run unit and integration tests
+        run: python -B -m pytest -p no:cacheprovider -q
+
+      - name: Validate executable T1 fixture
+        run: python scripts/check_workflow.py check --project-root examples/minimal-t1
+
+      - name: Validate executable T2 fixture
+        run: python scripts/check_workflow.py check --project-root examples/full-t2
+
+      - name: Run repository self-check
+        run: python scripts/check_workflow.py check --project-root .
+
+      - name: Validate bilingual structure
+        run: python scripts/bilingual_lint.py .
+
+      - name: Validate active content neutrality
+        run: python scripts/check_content_neutrality.py

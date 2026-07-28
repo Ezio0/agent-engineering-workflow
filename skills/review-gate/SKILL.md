@@ -2,7 +2,7 @@
 name: review-gate
 description: "Use when reviewing code, reviewing a task report, performing code review, or when user says 审查, review this, code review, 代码审查. Defines the trust-but-verify gate with 10 quality gates and 4-step review cycle."
 version: 1.0.0
-author: Ezio Agent Workflow
+author: human owner Agent Workflow
 license: MIT
 metadata:
   hermes:
@@ -106,7 +106,7 @@ G3 是日常实践中最常违反的关卡。"我刚写的，让我快速 review
 
 ### QG-5：Commit SHA 已记录
 
-§3 SHA 是真 SHA（40 个十六进制字符），`git log --oneline <SHA>` 能找到 commit；Commit message 匹配 Stage 8 格式；Commit 作者是 Ezio（或 Ezio 指定的人），**不是** agent；`git show --stat <SHA>` 文件列表匹配 Task Report §4。
+§3 SHA 是真 SHA（40 个十六进制字符），`git log --oneline <SHA>` 能找到 commit；Commit message 匹配 Stage 8 格式；Commit 作者是 human owner（或 human owner 指定的人），**不是** agent；`git show --stat <SHA>` 文件列表匹配 Task Report §4。
 
 ### QG-6：Status header 准确
 
@@ -164,7 +164,7 @@ Reviewer 容易被诱惑把 SCOPE-CREEP / VIOLATION 降级到 TRIVIAL 避免 CHA
 
 ### BLOCKED（阻塞）
 
-任何 VIOLATION severity 偏差，或停止条件被命中但未披露，或检测到自我评审（G3 失败），或实施与 Plan / Spec 根本性错位。Task 无法继续，除非上游文档修订。停止 Review 循环，升级 Ezio。
+任何 VIOLATION severity 偏差，或停止条件被命中但未披露，或检测到自我评审（G3 失败），或实施与 Plan / Spec 根本性错位。Task 无法继续，除非上游文档修订。停止 Review 循环，升级 human owner。
 
 ### 复审要求
 
@@ -280,4 +280,4 @@ Reviewer 容易被诱惑把 SCOPE-CREEP / VIOLATION 降级到 TRIVIAL 避免 CHA
 **Reviewer 签字**：___________________
 **日期**：___________________
 
-签字后：APPROVED → 进入 Stage 8（Commit）；CHANGES REQUESTED → 退回 Stage 6；BLOCKED → 升级 Ezio + 上游修订。
+签字后：APPROVED → 进入 Stage 8（Commit）；CHANGES REQUESTED → 退回 Stage 6；BLOCKED → 升级 human owner + 上游修订。

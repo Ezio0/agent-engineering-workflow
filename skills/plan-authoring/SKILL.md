@@ -6,7 +6,7 @@ description: >-
   and estimated vs actual time tracking. Trigger: after Spec approval,
   before Test Plan.
 version: 1.0.0
-author: Ezio Agent Workflow
+author: human owner Agent Workflow
 license: MIT
 metadata:
   hermes:

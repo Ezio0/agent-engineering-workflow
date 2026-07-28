@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "policy_version": "3.0.0",
+  "tiers": {
+    "T0": {
+      "lane": "normal",
+      "required_artifacts": ["kanban"],
+      "required_roles": []
+    },
+    "T1": {
+      "lane": "normal",
+      "required_artifacts": ["lean_scope"],
+      "required_roles": ["human-owner", "technical-reviewer", "authorized-committer"]
+    },
+    "T2": {
+      "lane": "normal",
+      "required_artifacts": ["positioning", "prd", "spec", "plan", "test_plan"],
+      "required_roles": ["human-owner", "product-reviewer", "technical-reviewer", "authorized-committer"]
+    },
+    "T3": {
+      "lane": "emergency",
+      "required_artifacts": ["incident", "test_evidence", "review"],
+      "required_roles": ["human-owner", "technical-reviewer", "authorized-committer"]
+    }
+  },
+  "classification": {
+    "direct_change_lines": 20,
+    "large_change_lines": 200,
+    "large_change_files": 10,
+    "cross_module_top_level_count": 2,
+    "interface_path_markers": ["api", "endpoint", "route", "handler", "openapi"],
+    "schema_path_markers": ["migration", "model", "schema", "ddl"]
+  },
+  "incident": {
+    "follow_up_hours": 48
+  },
+  "artifact_requirements": {
+    "lean_scope": {
+      "minimum_h2": 6,
+      "required_headings": [
+        "Scope",
+        "Acceptance Criteria",
+        "Critical Journeys",
+        "Test Boundary",
+        "Review Boundary",
+        "Commit Boundary"
+      ]
+    },
+    "positioning": {"minimum_h2": 5},
+    "prd": {"minimum_h2": 13},
+    "spec": {"minimum_h2": 12},
+    "plan": {"minimum_h2": 8},
+    "test_plan": {"minimum_h2": 8}
+  },
+  "bilingual": {
+    "legacy_suffix_pairs": [["_en.md", "_zh.md"], [".en.md", ".zh.md"]],
+    "heading_levels": [1, 2, 3],
+    "exclude_directories": [".git", "node_modules", "__pycache__", ".venv", "venv"]
+  },
+  "content_neutrality": {
+    "scan_roots": [
+      "README.md",
+      "README.zh.md",
+      "QUICKSTART.md",
+      "QUICKSTART.zh.md",
+      "docs/workflow",
+      "docs/platforms",
+      "docs/prd",
+      "docs/specs",
+      "docs/impact",
+      "docs/plans",
+      "docs/test-plans",
+      "skills",
+      "examples",
+      "scripts",
+      "tests"
+    ],
+    "exclude_paths": [
+      "skills/archive",
+      "config/workflow-policy.json"
+    ],
+    "patterns": {
+      "personal-name": "\\bEzio\\b",
+      "fictional-name-en": "\\bYang Lei\\b",
+      "fictional-name-zh": "杨磊",
+      "private-home-path": "/Users/[A-Za-z0-9._-]+",
+      "personal-profile": "\\bezio-(zero|infinite|quarter|half)\\b"
+    },
+    "exemptions_require_reason": true
+  }
+}

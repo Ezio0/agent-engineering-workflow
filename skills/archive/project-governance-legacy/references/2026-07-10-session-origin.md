@@ -17,9 +17,9 @@ The admin-dashboard rollout exposed a governance gap. Working through 18 impleme
 | Turn | User said | What it triggered |
 |---|---|---|
 | 1 | "你把新的流程补充到哪里去了没？我怕你下次又忘记了" | Realized governance must be **persisted**, not just remembered |
-| 2 | "讲一个新的开发流程规范：以后你和 Ezio Zero 都没有直接 commit 代码的权限" | Defined Rule 2 (no agent commit) |
+| 2 | "讲一个新的开发流程规范：以后你和 coordinator agent 都没有直接 commit 代码的权限" | Defined Rule 2 (no agent commit) |
 | 3 | "所有的任务必须先登记到 Kanban 上去" | Defined Rule 1 (kanban-first) |
-| 4 | "由我 review 之后才能 commit... 相当于我们有一个 launch review 这样的机制" | Reframed: agents prepare, Ezio presses the button |
+| 4 | "由我 review 之后才能 commit... 相当于我们有一个 launch review 这样的机制" | Reframed: agents prepare, human owner presses the button |
 
 The phrase **"launch review"** is the user's chosen metaphor and should be used in skill descriptions and explanations whenever possible — it's the term that captured the intent.
 
@@ -45,8 +45,8 @@ When asked to register all admin dashboard work, the agent created 18 Kanban car
 ## Working tree at end of session (deliberately dirty)
 
 ```
- M core/event_logger.py       (T2 change — waiting Ezio commit)
- M backend/main.py            (T3 change — waiting Ezio commit)
+ M core/event_logger.py       (T2 change — waiting human owner commit)
+ M backend/main.py            (T3 change — waiting human owner commit)
  M CLAUDE.md                  (ADM-003 change — Claude Code running)
 ?? docs/pending-reviews/      (2 patch files)
 ?? scripts/backfill_podcast_models.py

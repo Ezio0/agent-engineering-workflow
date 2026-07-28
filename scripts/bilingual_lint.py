@@ -36,8 +36,9 @@ import sys
 from pathlib import Path
 from collections import defaultdict
 
-CANONICAL_NAME_RE = re.compile(
-    r"^[a-z][a-z0-9_]*_(positioning_memo|prd|spec|plan|test_plan|multi_agent|implementation|review|commit|coding_practices|governance|structure_and_naming|sections|agent_engineering_workflow)_(v[0-9]+\.[0-9]+|[0-9]+)_\d{4}-\d{2}-\d{2}\.(_en|_zh)\.md$"
+KEBAB_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*(?:-zh)?\.md$")
+LEGACY_BILINGUAL_NAME_RE = re.compile(
+    r"^[a-z0-9][a-z0-9_.-]*(?:_en|_zh|\.en|\.zh)\.md$"
 )
 LEGACY_NAME_RE = re.compile(
     r"^[a-z][a-z0-9-]+-[a-z][a-z0-9-]+-v[0-9]+\.[0-9]+\.(en|zh)\.md$"
@@ -52,6 +53,7 @@ EXEMPT_FILES = {
     "LICENSE",
     ".gitignore",
     ".gitattributes",
+    "CONVENTIONS.md",
 }
 EXEMPT_PATTERNS = [
     re.compile(r"^_index_(en|zh)\.md$"),
@@ -110,21 +112,31 @@ def lint(root: Path, strict: bool = False) -> tuple:
     warns = []
     md_files = find_md_files(root)
 
-    # R3 + R4: filename rules (WARN by default; promoted to ERROR if --strict)
+    # R3 + R4: filename rules apply to documentation artifacts, not Skill
+    # implementation files or repository metadata.
     for path in md_files:
         rel = path.relative_to(root)
+        if not rel.parts or rel.parts[0] not in {"docs", "examples"}:
+            continue
         if is_exempt(path):
             continue
         name = path.name
         if LEGACY_NAME_RE.match(name):
             msg = f"R4 [LEGACY-NAME] {rel}: legacy <project>-<doc-type>-v<N>.{{en,zh}}.md format (Pitfall #1 forbids grandfather clause)"
             (errors if strict else warns).append(msg)
-        elif not CANONICAL_NAME_RE.match(name):
-            msg = f"R3 [BAD-NAME] {rel}: does not match canonical <project>_<doc_type>_v<N>_<date>.{{_en,_zh}}.md pattern"
+        elif not (
+            KEBAB_NAME_RE.match(name)
+            or LEGACY_BILINGUAL_NAME_RE.match(name)
+        ):
+            msg = (
+                f"R3 [BAD-NAME] {rel}: expected kebab-case for new documents "
+                "or a supported legacy bilingual suffix"
+            )
             (errors if strict else warns).append(msg)
 
     # R1: bilingual pairing (ERROR)
     by_pair = defaultdict(set)
+    pair_paths = defaultdict(dict)
     for path in md_files:
         if is_exempt(path):
             continue
@@ -132,9 +144,11 @@ def lint(root: Path, strict: bool = False) -> tuple:
         if name.endswith("_en.md") or name.endswith(".en.md"):
             key = pair_key(path)
             by_pair[key].add("en")
+            pair_paths[key]["en"] = path
         elif name.endswith("_zh.md") or name.endswith(".zh.md"):
             key = pair_key(path)
             by_pair[key].add("zh")
+            pair_paths[key]["zh"] = path
 
     for key, langs in sorted(by_pair.items()):
         rel_key = Path(key).relative_to(root)
@@ -147,22 +161,8 @@ def lint(root: Path, strict: bool = False) -> tuple:
     for key, langs in sorted(by_pair.items()):
         if "en" not in langs or "zh" not in langs:
             continue
-        base = Path(key)
-        # reconstruct en/zh from base
-        if base.name.endswith("_en.md") or base.name.endswith(".en.md"):
-            en_path = base
-            if base.name.endswith("_en.md"):
-                zh_path = base.with_name(base.name[:-6] + "_zh.md")
-            else:
-                zh_path = base.with_name(base.name[:-7] + ".zh.md")
-        elif base.name.endswith("_zh.md") or base.name.endswith(".zh.md"):
-            zh_path = base
-            if base.name.endswith("_zh.md"):
-                en_path = base.with_name(base.name[:-6] + "_en.md")
-            else:
-                en_path = base.with_name(base.name[:-7] + ".en.md")
-        else:
-            continue
+        en_path = pair_paths[key]["en"]
+        zh_path = pair_paths[key]["zh"]
         if not en_path.exists() or not zh_path.exists():
             continue
         en_h = count_headings(en_path)

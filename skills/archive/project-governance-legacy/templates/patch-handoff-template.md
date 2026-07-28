@@ -1,6 +1,6 @@
 # Patch Handoff Template
 
-Copy this template into a Telegram message when handing off a patch to Ezio for review.
+Copy this template into a Telegram message when handing off a patch to human owner for review.
 
 ---
 
@@ -32,7 +32,7 @@ Copy this template into a Telegram message when handing off a patch to Ezio for 
 
 ---
 
-## After Ezio commits
+## After human owner commits
 Run:
 ```bash
 hermes kanban complete <task-id> \

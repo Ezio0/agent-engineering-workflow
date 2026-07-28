@@ -30,7 +30,7 @@ python3 ../../scripts/gate-check.py --tier T1 --project-root .
 - Positioning Memo ≤ 500 字就能承载 5 问答案
 - Kanban 可以是一个 `README.md`，不需要复杂系统
 - `.workflow/tier` 声明让 gate-check 知道验哪一层
-- 签字行 `签字：Ezio 2026-07-15` 是必需的
+- 签字行使用审批角色和日期，例如 `签字：Human-owner 2026-07-15`
 
 ## 下一步
 

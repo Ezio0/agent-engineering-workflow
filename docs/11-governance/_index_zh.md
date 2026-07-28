@@ -1,5 +1,10 @@
 # 11 — Governance（治理，横向）
 
+> **本文中的个人化 Profile 规则已被取代。**通用治理以
+> [`docs/workflow/core-lifecycle.md`](../workflow/core-lifecycle.md) 为准；
+> Hermes 的通用实现见
+> [`docs/platforms/hermes.md`](../platforms/hermes.md)。
+
 > **状态**：活跃
 > **最后审阅**：2026-07-12
 > **关联**：[English version](_index_en.md)

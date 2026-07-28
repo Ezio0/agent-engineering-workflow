@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "workflow_version": "3.0.0",
+  "task_id": "EXAMPLE-T2",
+  "tier_decision": {
+    "declared": "T2",
+    "suggested": "T2",
+    "approved_by_role": "human-owner",
+    "approved_at": "2026-07-27T00:00:00Z"
+  },
+  "artifacts": {
+    "positioning": ["docs/00-positioning/release-notes-checker.md"],
+    "prd": ["docs/01-prd/release-notes-checker.md"],
+    "spec": ["docs/02-spec/release-notes-checker.md"],
+    "plan": ["docs/03-plan/release-notes-checker.md"],
+    "test_plan": ["docs/04-test-plan/release-notes-checker.md"]
+  },
+  "incidents": []
+}

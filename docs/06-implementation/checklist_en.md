@@ -59,6 +59,12 @@ CODE phase.
 - [ ] Code compiles / lints clean
 - [ ] No TODO/FIXME/XXX left without a follow-up task ID
 
+### B.2b Documentation sync check
+
+- [ ] Active Spec and PRD statements still match the implementation
+- [ ] Any documentation drift is recorded with a follow-up action
+- [ ] No environment-specific value was added to universal logic
+
 ### B.3 After TEST phase
 
 - [ ] All tests in affected module/package ran (not just touched-file tests)
@@ -70,12 +76,12 @@ CODE phase.
 - [ ] Test runner output (≥ 50 lines) captured for Task Report §7
 - [ ] If any test failed: failure captured verbatim, loop halted (do NOT proceed to COMMIT)
 
-### B.4 After COMMIT phase (Ezio has run `git commit`)
+### B.4 After COMMIT phase (the authorized committer has run `git commit`)
 
 - [ ] Commit SHA recorded for Task Report §3
 - [ ] Commit message matches Stage 8 format
 - [ ] Diff matches Target Files (final check, post-commit)
-- [ ] Author is Ezio (or whoever Ezio designated), NOT the agent
+- [ ] Author is the authorized committer, not an unauthorized worker agent
 
 ### B.5 After REPORT phase
 

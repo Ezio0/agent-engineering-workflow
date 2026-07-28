@@ -112,6 +112,12 @@ next QG until current is complete.
 - [ ] No fabricated section references
 - [ ] If a section doesn't exist: VIOLATION, BLOCKED
 
+### B.8b QG-8b: Spec/PRD and implementation agree
+
+- [ ] Behavior described by the active Spec matches the candidate
+- [ ] Acceptance criteria in the active PRD have implementation evidence
+- [ ] Any drift is explicitly disclosed and routed to the correct upstream gate
+
 ### B.9 QG-9: Deviations disclosed
 
 - [ ] §8 of Task Report exists

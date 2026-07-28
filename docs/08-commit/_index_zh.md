@@ -1,5 +1,9 @@
 # 08 — Commit（提交）
 
+> **当前规范已由**
+> [`docs/workflow/core-lifecycle.md`](../workflow/core-lifecycle.md) **取代**。
+> Commit 权限以角色表达，最终 tree 通过独立 Commit Receipt 验证。
+
 > **状态**：活跃
 > **最后审阅**：2026-07-12
 > **关联**：[English version](_index_en.md)

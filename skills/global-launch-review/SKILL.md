@@ -9,8 +9,8 @@ description: >-
   "start new project"、"launch review"、"怎么开始这个项目"、"gate review"、
   "项目门"、"workflow entry"、"先想清楚再写代码"、"where do I start"、
   "feature 立项"、"kickoff new feature"、"流程入口".
-version: 1.0.0
-author: Ezio Agent Workflow
+version: 3.0.0
+author: Agent Engineering Workflow
 license: MIT
 requires:
   product-positioning: ">=1.0.0"
@@ -56,27 +56,19 @@ metadata:
 
 ## Tier 系统：Fast Lane vs Full Gate
 
-任务进来时，先判断 Tier：
+Tier 的唯一可执行定义位于 `config/workflow-policy.json`。本 Skill 不复制阈值。
 
-| Tier | 标准 | 流程 |
-|------|------|------|
-| **T0 直做** | bug 修复、配置调整、文案修改；单文件 < 20 行改动 | Kanban 注册 → 实现 → 测试 → patch → review |
-| **T1 轻量** | 小 feature、小工具；单模块改动；无跨模块接口变更 | Lean Canvas（Positioning + Acceptance 一页纸）→ 实现 → 测试 → review |
-| **T2 完整** | 预计 > 2 周或 > 3 人协作或涉及外部 API 契约或系统级变更 | 5 Gate 全套（Positioning → PRD → Spec → Plan → Test Plan） |
+先运行：
 
-### 判断标准
-- 涉及新 API 或改 API 契约 → 至少 T2
-- 涉及 DB schema 变更 → 至少 T2
-- 跨模块改动 → 至少 T2
-- 纯单文件改动、无新接口 → T0 或 T1
-- 探索性 spike → T1（记录目标，验证后决定是否升级 T2）
+```bash
+python3 scripts/check_workflow.py classify --project-root <project>
+```
 
-### Fast Lane 规则（T0/T1）
-- 仍然必须 Kanban 注册
-- 仍然必须测试通过
-- 仍然必须 review（T1 需 patch handoff）
-- 跳过的是 5 Gate 的文档门
-- **任何 Fast Lane task 如果实施中发现 scope 超出预期，立即升级 Tier**
+再把建议 Tier、声明 Tier、理由和审批记录到
+`.workflow/manifest.json`。T1 的统一要求包括：精简范围、验收标准、关键用户旅程、
+测试边界、Review 边界和 Commit 边界。T3 使用事故记录驱动的紧急通道。
+
+实施中发现范围扩大时重新分类；降级必须由 Policy 授权的角色显式批准。
 
 ## 5 个 Gate（顺序固定）
 
@@ -104,7 +96,7 @@ metadata:
 
 **质量检查**（5 个强制门）：
 
-- WHO 是一个具体的人，不是人群画像
+- WHO 是具体岗位、职责和使用情境，不使用真实或虚构姓名
 - WHY 描述的痛点独立于产品存在
 - WHY NOW 有具体触发点（外部变化 / 内部积累 / 机会窗口 三选一）
 - UNDERLYING LOGIC 解释的是机制，不是结论

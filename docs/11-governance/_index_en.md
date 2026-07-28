@@ -1,5 +1,11 @@
 # 11 — Governance (Cross-Cutting)
 
+> **Platform-specific Profile rules in this historical document are
+> superseded.** Use
+> [`docs/workflow/core-lifecycle.md`](../workflow/core-lifecycle.md) for
+> universal governance and [`docs/platforms/hermes.md`](../platforms/hermes.md)
+> for the generic Hermes mapping.
+
 > **Status**: Active
 > **Last reviewed**: 2026-07-12
 > **Related**: [中文版](_index_zh.md)

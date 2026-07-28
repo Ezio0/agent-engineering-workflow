@@ -2,7 +2,7 @@
 name: prd-authoring
 description: "Use when writing a PRD, starting a new feature that needs requirements, or when user says 写PRD, 产品需求, feature requirements, 需求文档. Defines the 13-section PRD structure with mandatory observability requirements."
 version: 1.0.0
-author: Ezio Agent Workflow
+author: human owner Agent Workflow
 license: MIT
 metadata:
   hermes:

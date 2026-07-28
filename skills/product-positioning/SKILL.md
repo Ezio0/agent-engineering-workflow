@@ -8,7 +8,7 @@ description: >-
   "validate idea"、"项目立项"、"positioning memo"、"新功能方向"、
   "what problem are we solving"、"new product direction"、"我不知道做什么".
 version: 1.0.0
-author: Ezio Agent Workflow
+author: human owner Agent Workflow
 license: MIT
 metadata:
   hermes:

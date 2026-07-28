@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "workflow_version": "3.0.0",
+  "task_id": "CORE-WORKFLOW-STABILIZATION",
+  "tier_decision": {
+    "declared": "T2",
+    "suggested": "T2",
+    "approved_by_role": "human-owner",
+    "approved_at": "2026-07-27T00:00:00Z"
+  },
+  "artifacts": {
+    "positioning": [
+      "docs/00-positioning/agent_engineering_workflow_positioning_v1.0_2026-07-15.zh.md"
+    ],
+    "prd": ["docs/prd/core-workflow-stabilization.md"],
+    "spec": ["docs/specs/core-workflow-stabilization.md"],
+    "plan": ["docs/plans/2026-07-27-core-workflow-stabilization.md"],
+    "test_plan": ["docs/test-plans/core-workflow-stabilization.md"]
+  },
+  "incidents": []
+}

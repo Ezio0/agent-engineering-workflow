@@ -2,7 +2,7 @@
 name: spec-authoring
 description: "Use when PRD is approved and technical spec is needed, or when user says 写Spec, 技术方案, tech spec, technical design, 架构设计. Defines the 12-section technical specification with mandatory architecture diagrams and API contracts."
 version: 1.0.0
-author: Ezio Agent Workflow
+author: human owner Agent Workflow
 license: MIT
 metadata:
   hermes:

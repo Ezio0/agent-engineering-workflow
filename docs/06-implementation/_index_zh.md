@@ -1,5 +1,9 @@
 # 06 — 实施
 
+> **当前规范已由**
+> [`docs/workflow/core-lifecycle.md`](../workflow/core-lifecycle.md) **取代**。
+> 本文只作为历史参考保留；冲突的 commit-first 证据流程和个人化权限规则不再生效。
+
 > **状态**：活跃
 > **最后审阅**：2026-07-12
 > **关联**：[English version](_index_en.md)

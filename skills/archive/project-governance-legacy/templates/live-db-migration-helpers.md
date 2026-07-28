@@ -1,6 +1,6 @@
 # Live-DB Migration Helper Scripts — 5-file pattern
 
-**Created 2026-07-12 for the A3e-iii LIVE migration scenario.** Reusable for any deferred live-DB operation that needs launch-review-style boundaries (agent prepares payload, Ezio presses the button).
+**Created 2026-07-12 for the A3e-iii LIVE migration scenario.** Reusable for any deferred live-DB operation that needs launch-review-style boundaries (agent prepares payload, human owner presses the button).
 
 The 5 files form a complete safety wrapper around a migration script. They're shipped as templates because the structure is identical for any prod-DB operation:
 
@@ -148,7 +148,7 @@ Outline that every migration helper should follow:
 ```markdown
 # <TASK> — Live <Operation> to <Target State>
 
-**Status**: DEFERRED to Ezio manual run.
+**Status**: DEFERRED to human owner manual run.
 **Related card**: t_<task-id>
 **Branch**: <canonical-branch> @ <commit-sha>
 **Script**: scripts/migrations/<script.py>
@@ -223,6 +223,6 @@ When applying this pattern to a new task, copy the 5 files, rename `<task>` to y
 
 ## Launch-review alignment
 
-These scripts embody the launch-review principle: **the agent prepares the payload and the safety wrapper, Ezio executes the live operation**. The preflight/snapshot/dry-run/rollback modes make the agent's work auditable and revertible without requiring the agent to actually touch prod during the launch session.
+These scripts embody the launch-review principle: **the agent prepares the payload and the safety wrapper, human owner executes the live operation**. The preflight/snapshot/dry-run/rollback modes make the agent's work auditable and revertible without requiring the agent to actually touch prod during the launch session.
 
-See `project-governance` for the broader launch-review SOP and the "Ezio is the only unconditional committer" principle.
+See `project-governance` for the broader launch-review SOP and the "human owner is the only unconditional committer" principle.

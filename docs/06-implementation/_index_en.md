@@ -1,5 +1,10 @@
 # 06 — Implementation
 
+> **Superseded for active use by**
+> [`docs/workflow/core-lifecycle.md`](../workflow/core-lifecycle.md).
+> This file is historical reference; conflicting commit-first evidence and
+> personal permission rules are not normative.
+
 > **Status**: Active
 > **Last reviewed**: 2026-07-12
 > **Related**: [中文版](_index_zh.md)

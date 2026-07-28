@@ -124,10 +124,10 @@ GATE_UPSTREAM: dict[str, str] = {
 
 # 签字模式（匹配中英文）
 SIGNATURE_PATTERNS = [
-    re.compile(r"签字[：:]\s*\S+\s+\d{4}", re.IGNORECASE),  # 签字：Ezio 2026-07-15
-    re.compile(r"Sign-off[：:]\s*\S+\s+\d{4}", re.IGNORECASE),  # Sign-off: Ezio 2026-07-15
-    re.compile(r"审阅者签字[：:*_]*\s*\S+", re.IGNORECASE),  # 审阅者签字：Ezio
-    re.compile(r"Reviewer signature[：:*_]*\s*\S+", re.IGNORECASE),  # Reviewer signature: ___Ezio
+    re.compile(r"签字[：:]\s*\S+\s+\d{4}", re.IGNORECASE),  # 签字：Human-owner 2026-07-15
+    re.compile(r"Sign-off[：:]\s*\S+\s+\d{4}", re.IGNORECASE),  # Sign-off: Human-owner 2026-07-15
+    re.compile(r"审阅者签字[：:*_]*\s*\S+", re.IGNORECASE),  # 审阅者签字：Human-owner
+    re.compile(r"Reviewer signature[：:*_]*\s*\S+", re.IGNORECASE),  # Reviewer signature: ___
 ]
 
 
@@ -757,7 +757,7 @@ def main():
     parser.add_argument(
         "--skip-hotfix-audit",
         action="store_true",
-        help="跳过 48h Hotfix Retro 检查（Ezio 手动豁免用）",
+        help="跳过 48h Hotfix Retro 检查（Human-owner 手动豁免用）",
     )
     parser.add_argument(
         "--auto-detect-tier",
@@ -781,6 +781,24 @@ def main():
     if not project_root.exists():
         print(f"❌ FAIL: 项目路径不存在: {project_root}")
         sys.exit(1)
+
+    manifest_path = project_root / ".workflow" / "manifest.json"
+    if manifest_path.exists():
+        from check_workflow import main as manifest_main
+
+        print(
+            "ℹ️ gate-check.py compatibility mode: "
+            ".workflow/manifest.json is authoritative; "
+            "use check_workflow.py for new integrations."
+        )
+        delegated = [
+            "check",
+            "--project-root",
+            str(project_root),
+            "--manifest",
+            str(manifest_path),
+        ]
+        sys.exit(manifest_main(delegated))
 
     # 确定 Tier
     extra_results: list[CheckResult] = []

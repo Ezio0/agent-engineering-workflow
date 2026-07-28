@@ -5,7 +5,7 @@ description: >-
   structure, and mock strategy. Trigger: after Plan approval, before
   Implementation.
 version: 1.0.0
-author: Ezio Agent Workflow
+author: human owner Agent Workflow
 license: MIT
 metadata:
   hermes:

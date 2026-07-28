@@ -67,18 +67,18 @@ python -m pytest tests/unit/test_<worker-file>.py --tb=no -q
 - **Partial commit**: commit the good parts, leave the rest in worktree for iteration
 
 When the worker's output has **mixed readiness** (some parts solid, some WIP),
-present structured A/B/C options to Ezio with a recommendation. Example from
+present structured A/B/C options to human owner with a recommendation. Example from
 BUG-DISCOVERY-001 review (2026-07-13):
 
 - **A**: commit only the working parts, discard the rest
 - **B**: commit working parts, keep WIP tests in worktree for future iteration ← recommended
 - **C**: hold everything until WIP is complete
 
-Ezio picked B (the pragmatic middle — don't lose good work, don't ship incomplete).
+human owner picked B (the pragmatic middle — don't lose good work, don't ship incomplete).
 This matches his general decision-making style: extract value now, defer incomplete
 pieces with a clear trail.
 
-Always report to Ezio with: commit hash (if committed), test results, issues found,
+Always report to human owner with: commit hash (if committed), test results, issues found,
 and recommended action (commit / rework / partial).
 
 ## Step 7: Worktree → main repo extraction mechanics
@@ -120,8 +120,8 @@ Don't bundle everything into one commit. Split by concern:
 
 Reference the worker and task in commit messages:
 ```
-Source: ezio-infinite worktree t_53a3caf6 (BUG-DISCOVERY-001)
-Reviewed: ezio-zero, approved by Ezio (option B)
+Source: worker-profile-a worktree t_53a3caf6 (BUG-DISCOVERY-001)
+Reviewed: coordinator-profile, approved by human owner (option B)
 ```
 
 ### 7e. Run tests in MAIN repo after extraction

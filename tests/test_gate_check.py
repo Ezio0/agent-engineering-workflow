@@ -56,7 +56,7 @@ test
 test
 
 ## 签字
-签字：Ezio 2026-07-15
+签字：Human-owner 2026-07-15
 """
     f = d / "test_positioning_v1.0_zh.md"
     f.write_text(content or default, encoding="utf-8")
@@ -86,7 +86,7 @@ def write_prd(project_root: Path, content: str = "", with_sig: bool = True, with
     ])
 
     upstream = "\n> 前置条件：见 ../00-positioning/checklist\n" if with_upstream else ""
-    sig = "\n签字：Ezio 2026-07-15\n" if with_sig else ""
+    sig = "\n签字：Human-owner 2026-07-15\n" if with_sig else ""
 
     default = f"""# PRD: Test
 
@@ -121,7 +121,7 @@ def write_spec(project_root: Path, content: str = "", with_sig: bool = True, wit
     ])
 
     upstream = "\n> 前置条件：见 ../01-prd/checklist\n" if with_upstream else ""
-    sig = "\n签字：Ezio 2026-07-15\n" if with_sig else ""
+    sig = "\n签字：Human-owner 2026-07-15\n" if with_sig else ""
 
     default = f"""# Spec: Test
 
@@ -154,7 +154,7 @@ def write_plan(project_root: Path, content: str = "", with_sig: bool = True, wit
     ])
 
     upstream = "\n> 前置条件：见 ../02-spec/checklist\n" if with_upstream else ""
-    sig = "\n签字：Ezio 2026-07-15\n" if with_sig else ""
+    sig = "\n签字：Human-owner 2026-07-15\n" if with_sig else ""
 
     default = f"""# Plan: Test
 
@@ -185,7 +185,7 @@ def write_test_plan(project_root: Path, content: str = "", with_sig: bool = True
     ])
 
     upstream = "\n> 前置条件：见 ../03-plan/checklist\n" if with_upstream else ""
-    sig = "\n签字：Ezio 2026-07-15\n" if with_sig else ""
+    sig = "\n签字：Human-owner 2026-07-15\n" if with_sig else ""
 
     default = f"""# Test Plan: Test
 
@@ -265,17 +265,17 @@ class TestSignatureCheck:
     """签字标记校验。"""
 
     def test_chinese_signature(self):
-        content = "## 签字\n签字：Ezio 2026-07-15\n"
+        content = "## 签字\n签字：Human-owner 2026-07-15\n"
         result = gate_check.check_signature(content, "Test")
         assert result.passed
 
     def test_english_signature(self):
-        content = "## Sign-off\nSign-off: Ezio 2026-07-15\n"
+        content = "## Sign-off\nSign-off: Human-owner 2026-07-15\n"
         result = gate_check.check_signature(content, "Test")
         assert result.passed
 
     def test_reviewer_signature(self):
-        content = "**审阅者签字**：Ezio\n"
+        content = "**审阅者签字**：Human-owner\n"
         result = gate_check.check_signature(content, "Test")
         assert result.passed
 
@@ -471,7 +471,7 @@ class TestT3Hotfix:
         
         # Kanban 卡（含 reviewer）
         (project / "kanban.md").write_text(
-            "# Kanban\n\nreviewed by: Ezio\n",
+            "# Kanban\n\nreviewed by: Human-owner\n",
             encoding="utf-8",
         )
         

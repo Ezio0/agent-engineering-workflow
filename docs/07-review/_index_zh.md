@@ -1,5 +1,9 @@
 # 07 — Review（评审）
 
+> **当前规范已由**
+> [`docs/workflow/core-lifecycle.md`](../workflow/core-lifecycle.md) **取代**。
+> 当前 Review 在 commit 前绑定 Candidate ID。
+
 > **状态**：活跃
 > **最后审阅**：2026-07-12
 > **关联**：[English version](_index_en.md)

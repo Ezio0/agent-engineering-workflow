@@ -10,7 +10,7 @@ description: >-
   "同时改代码"、"worktree 隔离"、"agent 冲突"、"patch 交接"、
   "agent-team"、"stale base"、"concurrent agents on same repo".
 version: 1.0.0
-author: Ezio Agent Workflow
+author: human owner Agent Workflow
 license: MIT
 metadata:
   hermes:
@@ -106,7 +106,7 @@ metadata:
 | 资源 | 格式 | 示例 |
 |------|------|------|
 | Branch | `wt/<task_id>` | `wt/t_abc123` |
-| 目录 | `<project_root>/.worktrees/<task_id>` | `/Users/ezio/proj/.worktrees/t_abc123` |
+| 目录 | `<project_root>/.worktrees/<task_id>` | `<project_root>/.worktrees/t_abc123` |
 
 `wt/` 前缀是承重的 —— 它标识 agent worktree vs 用户自建 branch。看到 `wt/` 就知道这是 agent 工作分支。
 
@@ -179,7 +179,7 @@ Subject: <task title>
 <diff content>
 ```
 
-**Human-in-the-loop**：Ezio review `docs/pending-reviews/` 里的 patch，应用或拒绝。Auto-merge 不允许。这是设计原则，不是流程建议 —— 跳过它会回到失败模式 2 和 3。
+**Human-in-the-loop**：human owner review `docs/pending-reviews/` 里的 patch，应用或拒绝。Auto-merge 不允许。这是设计原则，不是流程建议 —— 跳过它会回到失败模式 2 和 3。
 
 ## Commit Authority
 
@@ -189,7 +189,7 @@ Agent 永远不直接 commit 到受保护 branch。
 - Agent 只 commit 到 `wt/<task_id>` branch
 - Patch 通过人 review 落地（或预授权机器人）
 
-即使改动"显然安全"、agent 被"非 Ezio 的人给了权限"、改动"只是改 typo" —— 仍然不能直接 commit 到 main。`main` 的唯一 committer 是 Ezio（或预授权指定的人）。
+即使改动"显然安全"、agent 被"非 human owner 的人给了权限"、改动"只是改 typo" —— 仍然不能直接 commit 到 main。`main` 的唯一 committer 是 human owner（或预授权指定的人）。
 
 这不是不信任 agent —— 这是保持 blast radius 可控。任何进入 `main` 的改动必须有人显式同意。
 

@@ -9,6 +9,33 @@
 
 ---
 
+## [3.0.0] - 2026-07-27
+
+### 变更
+
+- 使用版本化 JSON Policy 取代互相冲突的 Tier 定义。
+- 使用显式项目 Manifest 取代按修改时间发现制品。
+- 使用 Candidate ID → Review → 授权 Commit → Commit Receipt 取代
+  commit-first Review 证据。
+- 定义平台无关角色模型，将 Hermes、Codex、Claude Code 和 OpenClaw 的实现拆入
+  独立映射。
+- 将活跃示例和 Skills 中的个人或虚构人物替换为工程、产品岗位角色。
+
+### 新增
+
+- `core/` 下的平台无关引擎模块。
+- 公开的 `scripts/check_workflow.py` CLI。
+- 从事故记录开始的 T3 后续审计。
+- 可执行 T1、T2 fixtures。
+- 单元、集成、fixture、仓库自检和双语 CI。
+- 本次稳定化的已确认 PRD、Spec、Impact、实施计划、测试设计和两项 ADR。
+
+### 修复
+
+- 双语标题检查现在会读取真实语言对。
+- 修复此前被掩盖的 9 个历史模板和 checklist 标题差异。
+- 仓库现在可以通过自己声明的 T2 检查。
+
 ---
 
 ## [2.3.0] - 2026-07-15
