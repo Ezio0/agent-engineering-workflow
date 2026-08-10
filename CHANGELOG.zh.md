@@ -9,6 +9,33 @@
 
 ---
 
+## [3.1.0] - 2026-08-10
+
+### 变更
+
+- 校验时重新计算当前工作树 Tier，并要求 Manifest 的建议 Tier 覆盖实时结果。
+- Policy 要求的每个角色都必须在 Manifest 中对应明确执行者身份。
+- Candidate 的 Target Files 必须与暂存文件完全一致。
+- Candidate 和 Review 必须记录实现者、评审者身份；Reviewer 和 Committer actor
+  必须匹配 Manifest 分配；T1–T3 强制独立 Technical Review。
+- T3 事故必须关联结构化、测试通过的证据以及已批准的独立 Review。
+
+### 修复
+
+- Receipt 校验前重新计算 Candidate ID 和 Review ID。
+- 忽略 fenced code 中的伪标题，精确匹配必需标题并检查章节正文。
+- Tier 路径标记改为 token 匹配，并从跨模块判断中排除测试路径。
+- 工作树分类只检查指定项目根目录。
+- 已建议为 T3 的紧急任务不得降级为 T0–T2。
+- Candidate、Review 和 Receipt 必须绑定同一个 Manifest 哈希、角色分配和目标边界。
+- Rename 的源路径和目标路径都必须进入 Candidate 的精确 Target Files。
+
+### 新增
+
+- Candidate/Review 篡改、Manifest 变化、未分配的 Reviewer/Committer actor、自审、
+  T3 降级尝试、Rename 源路径边界绕过、空 T3 事故、失败的热修测试、标题伪造和
+  Tier 误判等负面回归测试。
+
 ## [3.0.0] - 2026-07-27
 
 ### 变更

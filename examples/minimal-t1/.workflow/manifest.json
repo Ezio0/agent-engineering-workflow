@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "workflow_version": "3.0.0",
+  "workflow_version": "3.1.0",
   "task_id": "EXAMPLE-T1",
   "tier_decision": {
     "declared": "T1",
@@ -8,6 +8,12 @@
     "approved_by_role": "human-owner",
     "approved_at": "2026-07-27T00:00:00Z"
   },
+  "roles": {
+    "human-owner": "example-owner",
+    "technical-reviewer": "example-independent-reviewer",
+    "authorized-committer": "example-committer"
+  },
+  "target_files": ["src/slack_standup_bot.py"],
   "artifacts": {
     "lean_scope": [
       "docs/lean-scope.md"

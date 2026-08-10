@@ -112,7 +112,7 @@ project and identifies one active delivery task:
 ```json
 {
   "schema_version": "1.0",
-  "workflow_version": "3.0.0",
+  "workflow_version": "3.1.0",
   "task_id": "TASK-001",
   "tier_decision": {
     "declared": "T2",
@@ -121,6 +121,13 @@ project and identifies one active delivery task:
     "approved_by_role": "human-owner",
     "approved_at": "2026-07-27T00:00:00Z"
   },
+  "roles": {
+    "human-owner": "owner-actor-id",
+    "product-reviewer": "product-review-actor-id",
+    "technical-reviewer": "independent-review-actor-id",
+    "authorized-committer": "committer-actor-id"
+  },
+  "target_files": ["src/example.py", "tests/test_example.py"],
   "artifacts": {
     "positioning": ["docs/00-positioning/example.zh.md"],
     "prd": ["docs/01-prd/example.zh.md"],
@@ -146,6 +153,9 @@ Rules:
 - Multiple language variants may be listed for one artifact type.
 - Undeclared files do not silently replace declared files.
 - The manifest's workflow version must be compatible with the policy version.
+- Every Policy-required role maps to a concrete actor identity.
+- Target Files are explicit project-relative paths and scope live Tier checks
+  and Candidate creation.
 
 ### 4.4 Tier resolution
 
@@ -190,23 +200,26 @@ breaking CI consumers.
 Candidate creation operates on the Git index and does not commit:
 
 1. Confirm `HEAD` equals the intended base commit.
-2. Confirm all staged paths are within the declared target-file boundary.
+2. Confirm staged paths exactly match the declared target-file boundary.
 3. Write the staged tree with `git write-tree`.
 4. Produce the binary full-index patch from base commit to staged tree.
 5. Hash the patch and declared test-evidence files with SHA-256.
-6. Canonically serialize the candidate payload and calculate `candidate_id`.
+6. Bind the indexed Manifest hash, task, Tier, actors, and targets.
+7. Canonically serialize the candidate payload and calculate `candidate_id`.
 
 The digest payload contains:
 
-- task ID and policy version
+- task ID, policy version, declared Tier, and implementer identity
+- Manifest path, SHA-256, workflow version, role assignments, and targets
 - base commit
 - Git object format and candidate tree object ID
 - target files
 - patch SHA-256
 - test command records and evidence SHA-256 values
 
-Creation time, local absolute paths, and runtime profile identifiers are not
-part of the digest.
+Creation time and local absolute paths are not part of the digest. The stable
+actor identity is part of the digest so an identity change creates a new
+Candidate.
 
 The default local evidence store is
 `.git/workflow-evidence/<task-id>/<candidate-id>/`. It avoids changing the
@@ -220,13 +233,15 @@ A Review Decision is a detached JSON record that contains:
 - task ID
 - candidate ID
 - reviewer role
+- reviewer actor identity and Review ID
 - outcome: `APPROVED`, `CHANGES_REQUESTED`, or `BLOCKED`
 - reviewed checks and evidence pointers
 - decision timestamp
 
-The reviewer must be independent when the selected policy requires it.
-Changing the index, base commit, test evidence, or candidate payload produces
-a different candidate ID and invalidates the prior approval.
+The reviewer must be independent when the selected policy requires it and the
+reviewer actor ID must exactly match the role assignment in the bound Manifest.
+Changing the Manifest, index, base commit, test evidence, or candidate payload
+produces a different candidate ID and invalidates the prior approval.
 
 The universal model requires role separation but does not prescribe a person's
 name or a runtime profile. A platform mapping defines how its approval event is
@@ -238,6 +253,9 @@ The tool never runs `git commit`. After an authorized committer creates the
 commit, `receipt` verifies:
 
 - an approved Review Decision exists for the candidate ID
+- Candidate and Review IDs match their canonical payloads
+- reviewer role, assigned actor, and actor separation satisfy Policy and Manifest
+- the supplied committer actor matches the Manifest `authorized-committer`
 - the commit has the expected parent/base commit
 - the commit tree equals the candidate tree
 - the repository object format and object IDs are valid
@@ -250,11 +268,16 @@ It then emits a detached Commit Receipt with:
 - commit tree ID and parent
 - verification result
 - authorized committer role
+- Manifest hash and authorized committer actor ID
 - policy version and timestamp
 
 The receipt lives in the evidence store, not in the commit it describes. This
 avoids a self-referential commit. Platform mappings may additionally attach it
 to a PR, check run, issue, or immutable artifact store.
+
+Actor IDs are auditable evidence claims, not cryptographic authentication of the
+CLI caller. Platforms that require identity proof must authenticate the approval
+and commit boundary externally.
 
 ### 4.9 T3 incident registry
 
@@ -344,11 +367,13 @@ unvalidated raw threshold values.
 ```json
 {
   "schema_version": "1.0",
-  "policy_version": "3.0.0",
+  "policy_version": "3.1.0",
   "task_id": "TASK-001",
   "declared_tier": "T2",
   "suggested_tier": "T2",
+  "computed_suggested_tier": "T2",
   "manifest_path": ".workflow/manifest.json",
+  "target_files": ["src/example.py", "tests/test_example.py"],
   "checked_artifacts": [],
   "gate_results": [
     {
@@ -414,8 +439,9 @@ needed, allowing deterministic tests.
 ```text
 check_workflow.py check     --project-root PATH [--manifest PATH] [--policy PATH] [--format text|json]
 check_workflow.py classify  --project-root PATH [--base REV] [--format text|json]
-check_workflow.py candidate --project-root PATH --task-id ID --evidence COMMAND=PATH
-check_workflow.py receipt   --project-root PATH --candidate ID --commit REV
+check_workflow.py candidate --project-root PATH --implementer-id ID --target PATH --evidence COMMAND=PATH
+check_workflow.py review    --project-root PATH [--manifest PATH] --candidate FILE --reviewer-role ROLE --reviewer-id ID --outcome OUTCOME
+check_workflow.py receipt   --project-root PATH [--manifest PATH] --candidate FILE --review FILE --committer-id ID --commit REV
 check_workflow.py migrate   --project-root PATH [--dry-run]
 ```
 

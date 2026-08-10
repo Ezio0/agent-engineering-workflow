@@ -10,9 +10,10 @@
 
 - 唯一、机器可读的 T0–T3 规则。
 - 使用显式项目 Manifest，不再根据文件修改时间猜测有效文档。
-- 使用不可变 Candidate ID 实现 Review-before-commit。
-- 验证最终 commit tree 与已批准 Candidate 一致的 Commit Receipt。
-- 从事故记录开始的 T3 后续审计。
+- 使用规范化 Candidate ID 和 Review ID 实现 Review-before-commit。
+- 由 Policy 强制 Reviewer 角色以及实现者/评审者分离。
+- 验证最终 commit tree 与已批准 Candidate 和未被篡改的 Review 一致的 Commit Receipt。
+- 从结构化事故记录开始的 T3 证据和后续审计。
 - 可直接运行的 T1、T2 示例。
 - Hermes、Codex、Claude Code 和 OpenClaw 的独立平台映射。
 
@@ -71,7 +72,7 @@ T0、T1 使用 Policy 声明的精简要求。T3 是从事故记录开始的紧�
 
 ## 当前版本
 
-工作流模型：**3.0.0**。
+工作流模型：**3.1.0**。
 
 ## License
 

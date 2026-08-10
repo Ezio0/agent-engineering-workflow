@@ -11,9 +11,10 @@
 
 - One machine-readable T0–T3 contract.
 - Explicit project Manifests instead of modification-time document discovery.
-- Review-before-commit using an immutable Candidate ID.
-- Commit Receipt verification against the approved Git tree.
-- Incident-first T3 follow-up auditing.
+- Review-before-commit using canonical Candidate and Review IDs.
+- Policy-enforced reviewer roles and implementer/reviewer separation.
+- Commit Receipt verification against the approved Git tree and untampered Review.
+- Schema-valid, incident-first T3 evidence and follow-up auditing.
 - Executable T1 and T2 examples.
 - Platform mappings for Hermes, Codex, Claude Code, and OpenClaw.
 
@@ -76,7 +77,7 @@ the canonical sources win.
 
 ## Current Version
 
-Workflow model: **3.0.0**.
+Workflow model: **3.1.0**.
 
 ## License
 

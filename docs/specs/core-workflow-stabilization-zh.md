@@ -105,7 +105,7 @@ Policy 加载必须失败关闭。
 ```json
 {
   "schema_version": "1.0",
-  "workflow_version": "3.0.0",
+  "workflow_version": "3.1.0",
   "task_id": "TASK-001",
   "tier_decision": {
     "declared": "T2",
@@ -114,6 +114,13 @@ Policy 加载必须失败关闭。
     "approved_by_role": "human-owner",
     "approved_at": "2026-07-27T00:00:00Z"
   },
+  "roles": {
+    "human-owner": "owner-actor-id",
+    "product-reviewer": "product-review-actor-id",
+    "technical-reviewer": "independent-review-actor-id",
+    "authorized-committer": "committer-actor-id"
+  },
+  "target_files": ["src/example.py", "tests/test_example.py"],
   "artifacts": {
     "positioning": ["docs/00-positioning/example.zh.md"],
     "prd": ["docs/01-prd/example.zh.md"],
@@ -138,6 +145,8 @@ Policy 加载必须失败关闭。
 - 同一制品类型可以列出多个语言版本。
 - 未声明文件不能静默替换已声明文件。
 - Manifest 的工作流版本必须与 Policy 版本兼容。
+- Policy 要求的每个角色都必须映射到明确执行者身份。
+- Target Files 使用项目相对路径，并限定实时 Tier 检查和 Candidate 生成范围。
 
 ### 4.4 Tier 解析
 
@@ -178,22 +187,25 @@ T3 是紧急通道，不是高于 T2 的普通等级。使用 T3 必须存在符
 候选包生成针对 Git index 操作，不执行 commit：
 
 1. 确认 `HEAD` 与预期 base commit 相同。
-2. 确认所有暂存路径都在声明的 Target Files 边界内。
+2. 确认暂存路径与声明的 Target Files 边界完全一致。
 3. 使用 `git write-tree` 写出暂存树。
 4. 生成从 base commit 到暂存树的 binary full-index patch。
 5. 使用 SHA-256 对 patch 和已声明测试证据文件计算摘要。
-6. 对候选 payload 进行规范化序列化并计算 `candidate_id`。
+6. 绑定 index 中的 Manifest 哈希、Task、Tier、角色执行者和目标文件。
+7. 对候选 payload 进行规范化序列化并计算 `candidate_id`。
 
 摘要 payload 包括：
 
-- Task ID 和 Policy 版本
+- Task ID、Policy 版本、声明 Tier 和实现者身份
+- Manifest 路径、SHA-256、工作流版本、角色分配和目标文件
 - base commit
 - Git 对象格式和候选树对象 ID
 - Target Files
 - patch SHA-256
 - 测试命令记录及证据文件 SHA-256
 
-创建时间、本地绝对路径和运行时 Profile ID 不进入摘要。
+创建时间和本地绝对路径不进入摘要。稳定的执行者身份进入摘要，因此身份变化会生成
+新的 Candidate。
 
 默认本地证据目录是：
 `.git/workflow-evidence/<task-id>/<candidate-id>/`。这样不会改变候选树。调用方可以
@@ -206,12 +218,14 @@ Review Decision 是独立 JSON 记录，包括：
 - Task ID
 - Candidate ID
 - Reviewer 角色
+- Reviewer 执行者身份和 Review ID
 - 结果：`APPROVED`、`CHANGES_REQUESTED` 或 `BLOCKED`
 - 已检查项目和证据指针
 - 决策时间
 
-当 Policy 要求独立 Review 时，Reviewer 必须与实施方分离。任何 index、base
-commit、测试证据或候选 payload 的变化都会生成新的 Candidate ID，并使原审批失效。
+当 Policy 要求独立 Review 时，Reviewer 必须与实施方分离，且 Reviewer actor ID
+必须与已绑定 Manifest 中的角色分配完全一致。任何 Manifest、index、base commit、
+测试证据或候选 payload 的变化都会生成新的 Candidate ID，并使原审批失效。
 
 通用模型只要求角色分离，不规定某个人或运行时 Profile。平台映射负责说明如何将
 平台审批事件导出为此记录。
@@ -221,6 +235,9 @@ commit、测试证据或候选 payload 的变化都会生成新的 Candidate ID�
 工具永不执行 `git commit`。授权提交者完成 commit 后，`receipt` 命令验证：
 
 - 存在针对该 Candidate ID 的 APPROVED Review Decision
+- Candidate ID 和 Review ID 与其规范化 payload 一致
+- Reviewer 角色、指定 actor 和执行者分离符合 Policy 与 Manifest
+- 提供的 committer actor 与 Manifest 的 `authorized-committer` 一致
 - commit 的 parent 是预期 base commit
 - commit tree 与 candidate tree 相同
 - Git 对象格式和对象 ID 有效
@@ -233,10 +250,14 @@ commit、测试证据或候选 payload 的变化都会生成新的 Candidate ID�
 - Commit tree ID 和 parent
 - 验证结果
 - 授权提交者角色
+- Manifest 哈希和授权提交者 actor ID
 - Policy 版本和时间
 
 Receipt 存放在证据目录中，而不放进它所描述的 commit，从而避免自引用 commit。
 平台映射可以进一步把它附加到 PR、Check Run、Issue 或不可变制品存储。
+
+Actor ID 是可审计的证据声明，不构成对 CLI 调用者的密码学认证。需要身份真实性证明的
+平台必须在外部认证审批和提交边界。
 
 ### 4.9 T3 事故注册表
 
@@ -319,11 +340,13 @@ Lint 的 workflow 将退出。
 ```json
 {
   "schema_version": "1.0",
-  "policy_version": "3.0.0",
+  "policy_version": "3.1.0",
   "task_id": "TASK-001",
   "declared_tier": "T2",
   "suggested_tier": "T2",
+  "computed_suggested_tier": "T2",
   "manifest_path": ".workflow/manifest.json",
+  "target_files": ["src/example.py", "tests/test_example.py"],
   "checked_artifacts": [],
   "gate_results": [
     {
@@ -386,8 +409,9 @@ API 根据需要通过依赖参数接收路径、时钟和命令执行器，以�
 ```text
 check_workflow.py check     --project-root PATH [--manifest PATH] [--policy PATH] [--format text|json]
 check_workflow.py classify  --project-root PATH [--base REV] [--format text|json]
-check_workflow.py candidate --project-root PATH --task-id ID --evidence COMMAND=PATH
-check_workflow.py receipt   --project-root PATH --candidate ID --commit REV
+check_workflow.py candidate --project-root PATH --implementer-id ID --target PATH --evidence COMMAND=PATH
+check_workflow.py review    --project-root PATH [--manifest PATH] --candidate FILE --reviewer-role ROLE --reviewer-id ID --outcome OUTCOME
+check_workflow.py receipt   --project-root PATH [--manifest PATH] --candidate FILE --review FILE --committer-id ID --commit REV
 check_workflow.py migrate   --project-root PATH [--dry-run]
 ```
 

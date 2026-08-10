@@ -9,7 +9,7 @@ description: >-
   "start new project"、"launch review"、"怎么开始这个项目"、"gate review"、
   "项目门"、"workflow entry"、"先想清楚再写代码"、"where do I start"、
   "feature 立项"、"kickoff new feature"、"流程入口".
-version: 3.0.0
+version: 3.1.0
 author: Agent Engineering Workflow
 license: MIT
 requires:

@@ -53,9 +53,7 @@ def _candidates(root: Path, kind: str) -> List[Path]:
     )
 
 
-def propose_manifest(
-    project_root: Path, policy: WorkflowPolicy
-) -> Dict[str, Any]:
+def propose_manifest(project_root: Path, policy: WorkflowPolicy) -> Dict[str, Any]:
     root = project_root.resolve()
     tier = _read_tier(root)
     if tier not in policy.tiers:
@@ -78,6 +76,11 @@ def propose_manifest(
             "suggested": tier,
             "justification": "Migrated from .workflow/tier",
         },
+        "roles": {
+            role: "REQUIRES-HUMAN-SELECTION"
+            for role in policy.tiers[tier].get("required_roles", [])
+        },
+        "target_files": ["REQUIRES-HUMAN-SELECTION"],
         "artifacts": artifacts,
         "incidents": [],
     }

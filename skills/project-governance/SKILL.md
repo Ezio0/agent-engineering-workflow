@@ -2,7 +2,7 @@
 name: project-governance
 description: Apply the platform-neutral Tier, approval, evidence, and irreversible-action boundaries defined by Agent Engineering Workflow.
 author: Agent Engineering Workflow
-version: 3.0.0
+version: 3.1.0
 ---
 
 # Project Governance

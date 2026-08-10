@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ruff: noqa: E402
 from __future__ import annotations
 
 import argparse
@@ -30,17 +31,25 @@ def build_parser() -> argparse.ArgumentParser:
     check = subparsers.add_parser("check")
     check.add_argument("--project-root", default=".")
     check.add_argument("--manifest", default=".workflow/manifest.json")
-    check.add_argument("--policy", default=str(REPO_ROOT / "config" / "workflow-policy.json"))
+    check.add_argument(
+        "--policy", default=str(REPO_ROOT / "config" / "workflow-policy.json")
+    )
     check.add_argument("--format", choices=("text", "json"), default="text")
     classify = subparsers.add_parser("classify")
     classify.add_argument("--project-root", default=".")
-    classify.add_argument("--policy", default=str(REPO_ROOT / "config" / "workflow-policy.json"))
+    classify.add_argument(
+        "--policy", default=str(REPO_ROOT / "config" / "workflow-policy.json")
+    )
     classify.add_argument("--format", choices=("text", "json"), default="text")
 
     candidate = subparsers.add_parser("candidate")
     candidate.add_argument("--project-root", default=".")
-    candidate.add_argument("--policy", default=str(REPO_ROOT / "config" / "workflow-policy.json"))
-    candidate.add_argument("--task-id", required=True)
+    candidate.add_argument(
+        "--policy", default=str(REPO_ROOT / "config" / "workflow-policy.json")
+    )
+    candidate.add_argument("--manifest", default=".workflow/manifest.json")
+    candidate.add_argument("--task-id")
+    candidate.add_argument("--implementer-id", required=True)
     candidate.add_argument("--target", action="append", required=True)
     candidate.add_argument("--evidence", action="append", default=[])
 
@@ -49,10 +58,20 @@ def build_parser() -> argparse.ArgumentParser:
     receipt.add_argument("--candidate", required=True)
     receipt.add_argument("--review", required=True)
     receipt.add_argument("--commit", required=True)
+    receipt.add_argument("--manifest", default=".workflow/manifest.json")
+    receipt.add_argument("--committer-id", required=True)
+    receipt.add_argument(
+        "--policy", default=str(REPO_ROOT / "config" / "workflow-policy.json")
+    )
     review = subparsers.add_parser("review")
     review.add_argument("--project-root", default=".")
     review.add_argument("--candidate", required=True)
+    review.add_argument("--manifest", default=".workflow/manifest.json")
+    review.add_argument(
+        "--policy", default=str(REPO_ROOT / "config" / "workflow-policy.json")
+    )
     review.add_argument("--reviewer-role", required=True)
+    review.add_argument("--reviewer-id", required=True)
     review.add_argument(
         "--outcome",
         choices=("APPROVED", "CHANGES_REQUESTED", "BLOCKED"),
@@ -60,7 +79,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     migrate = subparsers.add_parser("migrate")
     migrate.add_argument("--project-root", default=".")
-    migrate.add_argument("--policy", default=str(REPO_ROOT / "config" / "workflow-policy.json"))
+    migrate.add_argument(
+        "--policy", default=str(REPO_ROOT / "config" / "workflow-policy.json")
+    )
     migrate.add_argument("--write", action="store_true")
     return parser
 
@@ -90,6 +111,14 @@ def main(argv=None) -> int:
     if args.command == "candidate":
         try:
             policy = load_policy(Path(args.policy))
+            manifest_path = Path(args.manifest)
+            if not manifest_path.is_absolute():
+                manifest_path = root / manifest_path
+            manifest = load_manifest(root, manifest_path)
+            if args.task_id and args.task_id != manifest.task_id:
+                raise EvidenceError("task-id does not match Manifest")
+            if sorted(set(args.target)) != manifest.target_files:
+                raise EvidenceError("targets do not match Manifest target_files")
             evidence = {}
             for item in args.evidence:
                 if "=" not in item:
@@ -97,32 +126,69 @@ def main(argv=None) -> int:
                 command, value = item.split("=", 1)
                 evidence[command] = root / value
             record = create_candidate(
-                root, args.task_id, args.target, evidence, policy.policy_version
+                root,
+                manifest,
+                evidence,
+                policy,
+                args.implementer_id,
             )
-        except (PolicyError, EvidenceError) as exc:
+        except (PolicyError, ManifestError, EvidenceError) as exc:
             print("FAIL: %s" % exc)
             return 3
         print(json.dumps(record, ensure_ascii=False, indent=2))
         return 0
     if args.command == "receipt":
         try:
+            policy = load_policy(Path(args.policy))
+            manifest_path = Path(args.manifest)
+            if not manifest_path.is_absolute():
+                manifest_path = root / manifest_path
+            manifest = load_manifest(root, manifest_path)
             candidate = json.loads(Path(args.candidate).read_text(encoding="utf-8"))
             review = json.loads(Path(args.review).read_text(encoding="utf-8"))
-            record = verify_commit_receipt(root, candidate, review, args.commit)
-        except (OSError, json.JSONDecodeError, EvidenceError) as exc:
+            record = verify_commit_receipt(
+                root,
+                candidate,
+                review,
+                args.commit,
+                policy,
+                manifest,
+                args.committer_id,
+            )
+        except (
+            OSError,
+            json.JSONDecodeError,
+            PolicyError,
+            ManifestError,
+            EvidenceError,
+        ) as exc:
             print("FAIL: %s" % exc)
             return 3
         print(json.dumps(record, ensure_ascii=False, indent=2))
         return 0
     if args.command == "review":
         try:
-            candidate = json.loads(
-                Path(args.candidate).read_text(encoding="utf-8")
-            )
+            policy = load_policy(Path(args.policy))
+            manifest_path = Path(args.manifest)
+            if not manifest_path.is_absolute():
+                manifest_path = root / manifest_path
+            manifest = load_manifest(root, manifest_path)
+            candidate = json.loads(Path(args.candidate).read_text(encoding="utf-8"))
             record = create_review_decision(
-                candidate, args.reviewer_role, args.outcome
+                candidate,
+                manifest,
+                args.reviewer_role,
+                args.reviewer_id,
+                args.outcome,
+                policy,
             )
-        except (OSError, json.JSONDecodeError, EvidenceError) as exc:
+        except (
+            OSError,
+            json.JSONDecodeError,
+            PolicyError,
+            ManifestError,
+            EvidenceError,
+        ) as exc:
             print("FAIL: %s" % exc)
             return 3
         print(json.dumps(record, ensure_ascii=False, indent=2))
@@ -151,14 +217,15 @@ def main(argv=None) -> int:
     try:
         policy = load_policy(Path(args.policy))
         manifest = load_manifest(root, manifest_path)
-    except (PolicyError, ManifestError) as exc:
+        assessment = classify_worktree(root, policy, manifest.target_files)
+    except (PolicyError, ManifestError, OSError, subprocess.SubprocessError) as exc:
         if args.format == "json":
             print(json.dumps({"passed": False, "error": str(exc)}, ensure_ascii=False))
         else:
             print("FAIL: %s" % exc)
         return 2
 
-    report = validate_workflow(policy, manifest)
+    report = validate_workflow(policy, manifest, assessment=assessment)
     if args.format == "json":
         print(json.dumps(report.as_dict(), ensure_ascii=False, indent=2))
     else:

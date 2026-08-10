@@ -43,7 +43,8 @@ and runtime-specific UI automation.
 - Policy path matchers and thresholds drive suggestions.
 - Equal/higher declaration passes.
 - Lower declaration without authorized approval fails.
-- T3 requires a qualifying incident rather than ordinal comparison.
+- T3 requires a qualifying incident rather than ordinal comparison and cannot
+  be downgraded to a normal Tier after it is suggested.
 
 ### Gates
 
@@ -59,11 +60,18 @@ and runtime-specific UI automation.
 - Overdue incident without Retro fails.
 - Overdue completed incident with linked Retro/ADR/fix-forward passes.
 - A Retro file without an incident record cannot create a T3 event.
+- Empty incident lists, placeholder artifacts, failed tests, and unapproved or
+  non-independent Review records fail.
 
 ### Candidate and Receipt
 
 - Same index and evidence produce the same Candidate ID.
 - Content, base, target list, or evidence change produces a new ID.
+- A rename requires both its deleted source and added destination in targets.
+- Candidate or Review payload tampering with a stale ID fails.
+- Unauthorized reviewer roles, actors not assigned by Manifest, changed
+  Manifests, and implementer self-review fail for T1–T3.
+- Receipt rejects a committer actor not assigned by Manifest.
 - Review for an old Candidate cannot authorize a new Candidate.
 - Matching parent/tree produces a verified Receipt.
 - Parent or tree mismatch fails.

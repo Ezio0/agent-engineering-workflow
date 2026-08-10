@@ -2,7 +2,7 @@
 
 > Status: Canonical
 > Policy: `config/workflow-policy.json`
-> Version: 3.0.0
+> Version: 3.1.0
 
 ## 1. Roles
 
@@ -31,7 +31,12 @@ Executable requirements live only in `config/workflow-policy.json`.
 | T3 | Qualifying production emergency | Incident record → focused fix/tests → independent approval → commit → deadline-bound Retro/ADR/fix-forward |
 
 Automatic classification is advisory. A downgrade must contain a reason,
-approval role, and approval time in the project Manifest.
+approval role, and approval time in the project Manifest. Validation recomputes
+the current worktree classification and rejects a Manifest whose recorded
+suggestion is lower than that live result.
+
+Every Policy-required role must map to a concrete actor identity in the
+Manifest. Placeholder role assignments do not pass validation.
 
 ## 3. Delivery State Machine
 
@@ -58,17 +63,27 @@ Implementation follows the approved Plan and Test Plan. Before commit:
 2. Run the required tests and retain sanitized evidence.
 3. Generate a Candidate Package from the staged Git tree.
 4. Record the base commit, tree object ID, binary patch SHA-256, target files,
-   test-evidence hashes, and Candidate ID.
+   test-evidence hashes, declared Tier, implementer identity, and Candidate ID.
 5. Stop before `git commit`.
 
-Any content, base, target, or evidence change creates a new Candidate ID.
+The staged paths and declared Target Files must match exactly. Any content,
+base, target, identity, Tier, Manifest content, role assignment, or evidence
+change creates a new Candidate ID. Consumers recompute the canonical Candidate
+ID and verify the Manifest binding before trusting the record.
+
+Renames are evaluated without rename collapsing: both the deleted source path
+and added destination path must appear in Target Files. This prevents a rename
+from hiding an undeclared source deletion.
 
 ## 5. Review
 
 The Technical reviewer evaluates the Candidate ID, target boundary, acceptance
 evidence, tests, deviations, and open issues.
 
-The detached Review Decision is one of:
+The detached Review Decision records the reviewer role and actor identity. The
+role must be allowed by Policy, the actor must exactly match the current
+Manifest assignment, and the reviewer identity must differ from the implementer
+when independent Review is required. The decision is one of:
 
 - `APPROVED`
 - `CHANGES_REQUESTED`
@@ -76,6 +91,9 @@ The detached Review Decision is one of:
 
 Approval authorizes only the referenced Candidate ID. It does not authorize a
 different diff, push, merge, deployment, or unrelated change.
+
+The Review Decision has its own canonical Review ID. Receipt verification
+recomputes both record IDs before accepting the approval.
 
 ## 6. Commit and Receipt
 
@@ -86,17 +104,28 @@ Receipt verification proves:
 
 - Review outcome is `APPROVED`.
 - Review references the Candidate ID.
+- Candidate and Review payload IDs are canonical and match Policy.
+- Candidate, Review, reviewer, and committer match the same Manifest binding.
+- Reviewer role and independence satisfy the Candidate Tier.
 - Commit parent equals the Candidate base.
 - Commit tree equals the Candidate tree.
 
 The detached Commit Receipt records the final commit SHA without creating a
 self-referential commit.
 
+Manifest actor IDs are evidence claims, not cryptographic authentication. A
+platform or CI identity provider must authenticate the caller when identity
+proof is required.
+
 ## 7. T3 Incident Follow-Up
 
 T3 begins with `.workflow/incidents/<incident-id>.json`, not with a Retro file.
-The record contains impact, eligibility, roles, deadline, and linked follow-up
-artifacts. An overdue incident with no linked Retro fails validation.
+Once the Manifest suggests T3, the task cannot be downgraded to T0, T1, or T2.
+The record contains impact, eligibility, roles, deadline, and explicit links to
+separate test-evidence and Review JSON records. Tests must have passing outcomes,
+the independent Review must be approved, and all three records must be declared
+in the Manifest. An empty incident list or an overdue incident with no linked
+Retro fails validation.
 
 ## 8. Platform Boundary
 

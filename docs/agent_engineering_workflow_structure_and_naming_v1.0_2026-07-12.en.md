@@ -154,7 +154,7 @@ For project-specific telemetry requirements (§12 mandatory), see the
 
 This document covers **document structure**. The following are intentionally **NOT** included:
 
-- **Code structure** — varies by project type (CLI / web app / library); declared in each project's `CLAUDE.md` or `CONVENTIONS.md`
+- **Code structure** — varies by project type (CLI / web app / library); declared in each project's `AGENTS.md` or `CONVENTIONS.md`
 - **Git workflow rules** — see [`docs/11-governance/`](../11-governance/_index_en.md)
 - **Commit message format** — see [`docs/08-commit/`](../08-commit/_index_en.md)
 - **Template content** — see [`docs/06-implementation/`](../06-implementation/_index_en.md) (templates to be added)

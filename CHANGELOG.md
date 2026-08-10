@@ -9,6 +9,40 @@ For the Chinese version, see [`CHANGELOG.zh.md`](CHANGELOG.zh.md).
 
 ---
 
+## [3.1.0] - 2026-08-10
+
+### Changed
+
+- Recompute the current worktree Tier during validation and require the
+  Manifest suggestion to cover the live result.
+- Require concrete Manifest actor identities for every Policy-required role.
+- Require Candidate Target Files to match staged files exactly.
+- Require explicit implementer and reviewer identities, Policy-authorized
+  reviewer roles, Manifest-assigned reviewer and committer actors, and
+  independent Review for T1–T3.
+- Require structured, linked, passing test evidence and approved Review records
+  for T3 incidents.
+
+### Fixed
+
+- Recompute canonical Candidate and Review IDs before Receipt verification.
+- Ignore fenced-code headings, match required headings exactly, and require
+  substantive section bodies.
+- Match Tier path markers by token and exclude test paths from cross-module
+  inference.
+- Scope worktree classification to the selected project root.
+- Prevent a recorded T3 emergency task from being downgraded to T0–T2.
+- Bind Candidate, Review, and Receipt records to the same Manifest hash, role
+  assignments, and target boundary.
+- Treat both source and destination of a rename as exact Candidate targets.
+
+### Added
+
+- Negative regressions for Candidate and Review tampering, changed Manifests,
+  unassigned reviewer/committer actors, self-review, T3 downgrade attempts,
+  rename-source boundary bypasses, empty T3 incidents, failed hotfix tests,
+  heading spoofing, and Tier false positives.
+
 ## [3.0.0] - 2026-07-27
 
 ### Changed

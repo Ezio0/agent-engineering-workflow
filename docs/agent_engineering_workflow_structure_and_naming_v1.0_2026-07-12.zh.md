@@ -154,7 +154,7 @@ Section 标题结构必须在两语种间 1:1 对齐（本手册通过 `.github/
 
 本文档只覆盖**文档结构**。以下**故意不**包括：
 
-- **代码结构** — 随项目类型（CLI / web app / library）变化；在每个项目的 `CLAUDE.md` 或 `CONVENTIONS.md` 显式声明
+- **代码结构** — 随项目类型（CLI / web app / library）变化；在每个项目的 `AGENTS.md` 或 `CONVENTIONS.md` 显式声明
 - **Git workflow 规则** — 见 [`docs/11-governance/`](../11-governance/_index_zh.md)
 - **Commit message 格式** — 见 [`docs/08-commit/`](../08-commit/_index_zh.md)
 - **模板内容** — 见 [`docs/06-implementation/`](../06-implementation/_index_zh.md)（待添加）

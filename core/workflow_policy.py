@@ -50,6 +50,24 @@ def load_policy(path: Path) -> WorkflowPolicy:
             "emergency",
         }:
             raise PolicyError("invalid lane for %s" % name)
+        required_roles = tier.get("required_roles")
+        review_roles = tier.get("review_roles")
+        if not isinstance(required_roles, list) or not all(
+            isinstance(role, str) and role for role in required_roles
+        ):
+            raise PolicyError("required_roles must be a role list for %s" % name)
+        if (
+            not isinstance(review_roles, list)
+            or not review_roles
+            or not all(isinstance(role, str) and role for role in review_roles)
+        ):
+            raise PolicyError(
+                "review_roles must be a non-empty role list for %s" % name
+            )
+        if not isinstance(tier.get("independent_review_required"), bool):
+            raise PolicyError(
+                "independent_review_required must be boolean for %s" % name
+            )
 
     classification = _require_mapping(data, "classification")
     for key in ("direct_change_lines", "large_change_lines"):

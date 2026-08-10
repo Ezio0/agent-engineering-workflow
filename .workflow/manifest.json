@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "workflow_version": "3.0.0",
+  "workflow_version": "3.1.0",
   "task_id": "CORE-WORKFLOW-STABILIZATION",
   "tier_decision": {
     "declared": "T2",
@@ -8,6 +8,49 @@
     "approved_by_role": "human-owner",
     "approved_at": "2026-07-27T00:00:00Z"
   },
+  "roles": {
+    "human-owner": "repository-owner",
+    "product-reviewer": "product-review-session",
+    "technical-reviewer": "independent-technical-review-session",
+    "authorized-committer": "repository-owner"
+  },
+  "target_files": [
+    ".workflow/manifest.json",
+    ".workflow/evidence/CORE-WORKFLOW-STABILIZATION/verification.md",
+    "CHANGELOG.md",
+    "CHANGELOG.zh.md",
+    "QUICKSTART.md",
+    "QUICKSTART.zh.md",
+    "README.md",
+    "README.zh.md",
+    "config/workflow-policy.json",
+    "core/workflow_classification.py",
+    "core/workflow_evidence.py",
+    "core/workflow_manifest.py",
+    "core/workflow_migration.py",
+    "core/workflow_policy.py",
+    "core/workflow_validation.py",
+    "docs/agent_engineering_workflow_structure_and_naming_v1.0_2026-07-12.en.md",
+    "docs/agent_engineering_workflow_structure_and_naming_v1.0_2026-07-12.zh.md",
+    "docs/platforms/codex.md",
+    "docs/specs/core-workflow-stabilization-zh.md",
+    "docs/specs/core-workflow-stabilization.md",
+    "docs/test-plans/core-workflow-stabilization.md",
+    "docs/workflow/core-lifecycle.md",
+    "examples/full-t2/.workflow/manifest.json",
+    "examples/minimal-t1/.workflow/manifest.json",
+    "scripts/check_workflow.py",
+    "skills/global-launch-review/SKILL.md",
+    "skills/project-governance/SKILL.md",
+    "tests/integration/test_cli_fixtures.py",
+    "tests/integration/test_workflow_evidence.py",
+    "tests/unit/test_artifact_structure.py",
+    "tests/unit/test_incident_validation.py",
+    "tests/unit/test_workflow_classification.py",
+    "tests/unit/test_workflow_manifest.py",
+    "tests/unit/test_workflow_policy.py",
+    "tests/unit/test_workflow_validation.py"
+  ],
   "artifacts": {
     "positioning": [
       "docs/00-positioning/agent_engineering_workflow_positioning_v1.0_2026-07-15.zh.md"
