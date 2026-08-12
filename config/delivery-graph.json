@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "graph_version": "1.0.0",
+  "entry_node": "positioning",
+  "nodes": {
+    "positioning": {"artifact": "positioning", "required_action": "documentation", "human_authority_required": false, "terminal": false, "next": "prd"},
+    "prd": {"artifact": "prd", "required_action": "documentation", "human_authority_required": false, "terminal": false, "next": "spec"},
+    "spec": {"artifact": "spec", "required_action": "documentation", "human_authority_required": false, "terminal": false, "next": "impact"},
+    "impact": {"artifact": "impact", "required_action": "documentation", "human_authority_required": false, "terminal": false, "next": "plan"},
+    "plan": {"artifact": "plan", "required_action": "documentation", "human_authority_required": false, "terminal": false, "next": "test-plan"},
+    "test-plan": {"artifact": "test_plan", "required_action": "documentation", "human_authority_required": false, "terminal": false, "next": "implementation"},
+    "implementation": {"artifact": "implementation", "required_action": "implementation", "human_authority_required": false, "terminal": false, "next": "verification"},
+    "verification": {"artifact": "verification", "required_action": "verification", "human_authority_required": false, "terminal": false, "next": "candidate"},
+    "candidate": {"artifact": "candidate", "required_action": "candidate", "human_authority_required": false, "terminal": false, "next": "independent-review"},
+    "independent-review": {"artifact": "review", "required_action": "review", "human_authority_required": false, "terminal": false, "next": "commit"},
+    "commit": {"artifact": "commit", "required_action": "commit", "human_authority_required": true, "terminal": false, "next": "receipt"},
+    "receipt": {"artifact": "receipt", "required_action": "receipt", "human_authority_required": false, "terminal": false, "next": "retro"},
+    "retro": {"artifact": "retro", "required_action": "documentation", "human_authority_required": false, "terminal": false, "next": "complete"},
+    "complete": {"artifact": "complete", "required_action": "none", "human_authority_required": false, "terminal": true, "next": null}
+  }
+}

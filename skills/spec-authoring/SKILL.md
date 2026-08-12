@@ -1,6 +1,6 @@
 ---
 name: spec-authoring
-description: "Use when PRD is approved and technical spec is needed, or when user says 写Spec, 技术方案, tech spec, technical design, 架构设计. Defines the 12-section technical specification with mandatory architecture diagrams and API contracts."
+description: "Use when PRD has passed a valid human or independent artifact-review Gate and technical spec is needed, or when user says 写Spec, 技术方案, tech spec, technical design, 架构设计. Defines the 12-section technical specification with mandatory architecture diagrams and API contracts."
 version: 1.0.0
 author: human owner Agent Workflow
 license: MIT
@@ -27,21 +27,21 @@ Spec 是**派生文档**。它实现 PRD，不与 PRD 矛盾。如果发现 Spec
 启动本 skill 的典型场景：
 
 - 用户说"写 Spec"、"技术方案"、"tech spec"、"架构设计" —— 立即启动
-- PRD 已签字，需要进入工程实现规划
+- PRD 已通过有效 Gate，需要进入工程实现规划
 - 一个新组件 / 服务 / 模块需要在代码前定下接口契约
 - API 要发布给外部消费者 —— Spec 不写完不能发布
 - 团队对"怎么做"分歧大，需要纸面决策
 
 **不要使用**的场景：
 
-- PRD 没签字 —— 退回 Stage 1
+- PRD 没通过有效 Gate —— 退回 Stage 1
 - Positioning Memo 不存在 —— 退回 Stage 0
 - 单个 bug 修复、配置变更 —— 直接做
-- 已经签字的 Spec 做小调整 —— 改 spec 文件 + 升版本即可，不需要重新走流程
+- 已通过 Gate 的 Spec 做小调整 —— 改 spec 文件 + 升版本，并按 graph 重新验证受影响节点
 
-## 前置条件：PRD 必须先签字
+## 前置条件：PRD 必须先通过有效 Gate
 
-PRD 不签字就写 Spec，等于在不存在的需求上设计系统。
+PRD 未通过人工签字或 Authority Envelope 内有效的独立 artifact-review PASS 就写 Spec，等于在不存在的需求上设计系统。
 
 规则：**Spec 引用 PRD，不重写 PRD。**
 
@@ -251,7 +251,7 @@ PRD 不签字就写 Spec，等于在不存在的需求上设计系统。
 
 ### 前置门（强制）
 
-- [ ] **PRD 已签字。** Stage 1 checklist 所有强制门已勾，审阅者签字。
+- [ ] **PRD 已通过有效 Gate。** Stage 1 checklist 所有强制门已勾，并有人工签字或绑定 Authority Envelope 的独立 artifact-review PASS。
 - [ ] **PRD 已在 Spec §2 / §3 / §6 / §10 引用**（没重写）。
 
 ### 结构门（强制）
@@ -292,16 +292,17 @@ PRD 不签字就写 Spec，等于在不存在的需求上设计系统。
 3. **§8 的 Failure Mode 发生时，检测信号会触发吗？** 不能肯定说"会"，§8 就是 wishlist。
 4. **本 Spec 里有跟 PRD 矛盾的决定吗？** 有的话先修 PRD。
 
-### 签字
+### Gate 记录
 
 - 所有前置门已勾。
 - 所有结构门已勾。
 - 所有内容门已勾。
 - 所有质量门已处理（或显式豁免 + 理由）。
 - 自检问题有书面答案。
-- 审阅者已读 Spec 并在下方签字。
+- 审阅者已读 Spec，并通过人工签字或结构化独立 review record 作出决定。
 
-**审阅者签字**：___________________
+**Gate 类型**：人工签字 / independent artifact-review
+**Review record 或签字**：___________________
 **日期**：___________________
 
-签字后进入 Stage 3（Plan）。
+Gate PASS 后进入 Stage 3（Plan）；delivery graph reducer 可在 Authority Envelope 内自动推进。

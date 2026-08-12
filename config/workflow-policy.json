@@ -60,6 +60,35 @@
     "passing_test_outcomes": ["passed"],
     "approved_review_outcomes": ["APPROVED"]
   },
+  "artifact_review": {
+    "independent_review_required": true,
+    "max_revision_cycles": 3,
+    "allowed_verdicts": ["PASS", "REVISE", "ESCALATE", "BLOCKED"],
+    "finding_severities": ["advisory", "blocking"],
+    "finding_statuses": ["open", "resolved"],
+    "routine_change_kinds": ["clarification", "traceability", "testability"],
+    "human_required_change_kinds": [
+      "goal",
+      "non-goal",
+      "scope-expansion",
+      "target-boundary",
+      "tier",
+      "budget",
+      "external-dependency",
+      "data-access",
+      "security-posture",
+      "architecture-choice",
+      "reviewer-conflict"
+    ],
+    "irreversible_actions": [
+      "commit",
+      "push",
+      "merge",
+      "deploy",
+      "release",
+      "external-message"
+    ]
+  },
   "artifact_requirements": {
     "lean_scope": {
       "minimum_h2": 6,

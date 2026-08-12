@@ -1,0 +1,4 @@
+interface:
+  display_name: "Delivery Graph Orchestrator"
+  short_description: "Automate independent artifact review and exception gates"
+  default_prompt: "Use $orchestrate-delivery-graph to deliver this task through automatic artifact review and escalate only material decisions."

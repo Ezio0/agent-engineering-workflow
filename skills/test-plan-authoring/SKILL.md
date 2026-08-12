@@ -2,7 +2,8 @@
 name: test-plan-authoring
 description: >-
   Write test plans that define Critical User Journeys (CUJ), test pyramid
-  structure, and mock strategy. Trigger: after Plan approval, before
+  structure, and mock strategy. Trigger: after a valid human or independent
+  artifact-review Plan Gate, before
   Implementation.
 version: 1.0.0
 author: human owner Agent Workflow
@@ -40,7 +41,7 @@ Test Plan 回答"怎么知道做对了"。它在写代码前定义验证策略�
 
 ## Checklist
 
-使用 `docs/04-test-plan/checklist_v1.0_zh.md` 签字。
+使用 `docs/04-test-plan/checklist_v1.0_zh.md` 验证。人工路径签字；delivery graph 路径接受绑定 Authority Envelope 的独立 artifact-review PASS，并由 reducer 决定是否推进。
 
 ## 与 Tier 系统的关系
 

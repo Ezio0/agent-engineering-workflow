@@ -10,6 +10,13 @@ class PolicyError(ValueError):
     """Raised when workflow Policy data is missing or invalid."""
 
 
+_ARTIFACT_REVIEW_PROTOCOL = {
+    "allowed_verdicts": {"PASS", "REVISE", "ESCALATE", "BLOCKED"},
+    "finding_severities": {"advisory", "blocking"},
+    "finding_statuses": {"open", "resolved"},
+}
+
+
 @dataclass(frozen=True)
 class WorkflowPolicy:
     schema_version: str
@@ -74,6 +81,39 @@ def load_policy(path: Path) -> WorkflowPolicy:
         value = classification.get(key)
         if not isinstance(value, int) or value < 0:
             raise PolicyError("classification %s must be non-negative" % key)
+
+    artifact_review = _require_mapping(data, "artifact_review")
+    if not isinstance(artifact_review.get("independent_review_required"), bool):
+        raise PolicyError("artifact_review independent_review_required must be boolean")
+    revision_cycles = artifact_review.get("max_revision_cycles")
+    if type(revision_cycles) is not int or revision_cycles < 1:
+        raise PolicyError("artifact_review max_revision_cycles must be positive")
+    for key in (
+        "allowed_verdicts",
+        "finding_severities",
+        "finding_statuses",
+        "routine_change_kinds",
+        "human_required_change_kinds",
+        "irreversible_actions",
+    ):
+        value = artifact_review.get(key)
+        if not isinstance(value, list) or not value or not all(
+            isinstance(item, str) and item for item in value
+        ):
+            raise PolicyError("artifact_review %s must be a non-empty string list" % key)
+        if len(value) != len(set(value)):
+            raise PolicyError("artifact_review %s must not contain duplicates" % key)
+    for key, expected in _ARTIFACT_REVIEW_PROTOCOL.items():
+        if set(artifact_review[key]) != expected:
+            raise PolicyError(
+                "artifact_review %s must exactly match the supported protocol" % key
+            )
+    if set(artifact_review["routine_change_kinds"]) & set(
+        artifact_review["human_required_change_kinds"]
+    ):
+        raise PolicyError(
+            "artifact_review routine and human-required change kinds must be disjoint"
+        )
 
     bilingual = _require_mapping(data, "bilingual")
     return WorkflowPolicy(

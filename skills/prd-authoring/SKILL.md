@@ -16,7 +16,7 @@ metadata:
 
 这是 Stage 01。它把 Stage 00 的 Positioning Memo（"为谁 / 为什么"）翻译成可执行的产品范围（"做什么 / 何时做"）。
 
-PRD 跟 Positioning 故意有重叠，但层次不同：Positioning 决定**值不值得做**，PRD 决定**这一期具体做哪些**。一个 PRD 一定指向一个已签字的 Positioning Memo，否则它只是 feature spec，不是 PRD。
+PRD 跟 Positioning 故意有重叠，但层次不同：Positioning 决定**值不值得做**，PRD 决定**这一期具体做哪些**。一个 PRD 一定指向一个已通过有效 Gate 的 Positioning Memo；Gate 可以是人工签字，也可以是 Authority Envelope 内由 `orchestrate-delivery-graph` 验证的独立 artifact-review PASS。
 
 强制 13 个章节，顺序固定。章节可以为空（写"无"+ 理由），但**不能缺失**。其中 §12 可观测性需求是**绝对强制**——即使项目本身不产生可查询数据（§7 为"无"），§12 依然必填。可观测性不容妥协：盲发的项目上线第一天就是黑盒，事件没埋进去就永远丢了。
 
@@ -25,20 +25,20 @@ PRD 跟 Positioning 故意有重叠，但层次不同：Positioning 决定**值�
 启动本 skill 的典型场景：
 
 - 用户说"写 PRD"、"产品需求"、"需求文档" —— 立即启动
-- 一个新 feature 已经在 Positioning Memo 里签字，需要变成可执行需求
+- 一个新 feature 的 Positioning Memo 已通过有效 Gate，需要变成可执行需求
 - 用户拿一份草稿 PRD 让你审 —— 用本 skill 的 13 章节结构对照
 - 团队对一个 feature 的"这一期做什么"意见不一致
 - 写 spec 时发现上游 PRD 残缺 —— 退回来重过 PRD 门
 
 **不要使用**的场景：
 
-- Positioning Memo 还没签字 —— 退回 Stage 00
+- Positioning Memo 还没通过有效 Gate —— 退回 Stage 00
 - bug 修复、配置变更、文案调整 —— 直接做
 - 纯技术 spike —— 在 `docs/plans/` 记录目标即可
 
-## 前置条件：Positioning 必须先签字
+## 前置条件：Positioning 必须先通过有效 Gate
 
-PRD 不是凭空写的。**Stage 0 checklist 全部勾完、有签字**，才能进入 Stage 1。没有 Positioning 的 PRD 只是 feature 列表，缺少上游的"为谁/为什么"。
+PRD 不是凭空写的。**Stage 0 checklist 全部勾完，并有人工签字或有效的独立 artifact-review PASS**，才能进入 Stage 1。没有 Positioning 的 PRD 只是 feature 列表，缺少上游的"为谁/为什么"。
 
 规则：**Positioning 已经说过的别重写，引用即可。**
 
@@ -228,7 +228,7 @@ checkbox list。覆盖：功能 / 性能 / 测试 / 数据迁移 / 回滚。
 
 ### 前置门（强制）
 
-- [ ] **Positioning 已签字**。Stage 0 checklist 所有强制门已勾，审阅者签字。
+- [ ] **Positioning 已通过有效 Gate**。Stage 0 checklist 所有强制门已勾，并有人工签字或绑定 Authority Envelope 的独立 artifact-review PASS。
 - [ ] **Positioning Memo 已在 PRD §1 / §2 / §5 / §10 引用**（没重写）。
 
 ### 结构门（强制）
@@ -265,16 +265,17 @@ checkbox list。覆盖：功能 / 性能 / 测试 / 数据迁移 / 回滚。
 2. **§10 非目标列出的是团队想要做的事吗？** 如果不是，scope creep 即将发生。
 3. **§12 可观测性够完整吗，admin dashboard 上线第一天就有数据？** 如果你盲发，你忘了埋事件。
 
-### 签字
+### Gate 记录
 
 - 所有前置门已勾。
 - 所有结构门已勾。
 - 所有内容门已勾。
 - 所有质量门已处理（或显式豁免 + 理由）。
 - 自检问题有书面答案。
-- 审阅者已读 PRD 并在下方签字。
+- 审阅者已读 PRD，并通过人工签字或结构化独立 review record 作出决定。
 
-**审阅者签字**：___________________
+**Gate 类型**：人工签字 / independent artifact-review
+**Review record 或签字**：___________________
 **日期**：___________________
 
-签字后进入 Stage 2（Spec）。使用 `spec-authoring` skill。
+Gate PASS 后进入 Stage 2（Spec）。在 delivery graph 中由 reducer 自动推进；否则使用 `spec-authoring` skill。

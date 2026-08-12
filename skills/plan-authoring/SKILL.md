@@ -1,9 +1,10 @@
 ---
 name: plan-authoring
 description: >-
-  Write implementation plans for features that have passed Spec Gate.
+  Write implementation plans for features that have passed a human or
+  independent artifact-review Spec Gate.
   Defines Phase breakdown, task sizing (XS/S/M), dependency graph,
-  and estimated vs actual time tracking. Trigger: after Spec approval,
+  and estimated vs actual time tracking. Trigger: after a valid Spec Gate,
   before Test Plan.
 version: 1.0.0
 author: human owner Agent Workflow
@@ -40,7 +41,7 @@ Plan 是 Spec 到可执行代码之间的桥梁。Spec 回答"做什么"，Plan 
 
 ## Checklist
 
-使用 `docs/03-plan/checklist_v1.0_zh.md` 签字。
+使用 `docs/03-plan/checklist_v1.0_zh.md` 验证。人工路径签字；delivery graph 路径接受绑定 Authority Envelope 的独立 artifact-review PASS，并由 reducer 决定是否推进。
 
 ## 与 Tier 系统的关系
 
