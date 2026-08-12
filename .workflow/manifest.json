@@ -1,53 +1,25 @@
 {
   "schema_version": "1.0",
   "workflow_version": "3.1.0",
-  "task_id": "DELIVERY-GRAPH-ORCHESTRATOR",
+  "task_id": "DELIVERY-GRAPH-PRD-ZH",
   "tier_decision": {
-    "declared": "T2",
-    "suggested": "T2",
+    "declared": "T1",
+    "suggested": "T1",
     "approved_by_role": "human-owner",
     "approved_at": "2026-08-12T00:00:00Z"
   },
   "roles": {
     "human-owner": "repository-owner",
-    "product-reviewer": "independent-product-review-agent",
-    "technical-reviewer": "independent-technical-review-agent",
+    "technical-reviewer": "technical-reviewer",
     "authorized-committer": "repository-owner"
   },
   "target_files": [
-    ".workflow/evidence/DELIVERY-GRAPH-ORCHESTRATOR/verification.md",
     ".workflow/manifest.json",
-    "AGENTS.md",
-    "config/delivery-graph.json",
-    "config/workflow-policy.json",
-    "core/artifact_review.py",
-    "core/workflow_policy.py",
-    "docs/adr/0006-artifact-review-authority-separation.md",
-    "docs/impact/delivery-graph-orchestrator.md",
-    "docs/plans/2026-08-12-delivery-graph-orchestrator.md",
-    "docs/prd/delivery-graph-orchestrator.md",
-    "docs/roadmap/delivery-graph-orchestrator.md",
-    "docs/specs/delivery-graph-orchestrator.md",
-    "docs/test-plans/delivery-graph-orchestrator.md",
-    "docs/workflow/core-lifecycle.md",
-    "skills/orchestrate-delivery-graph/SKILL.md",
-    "skills/orchestrate-delivery-graph/agents/openai.yaml",
-    "skills/orchestrate-delivery-graph/references/review-protocol.md",
-    "skills/orchestrate-delivery-graph/scripts/validate_artifact_bundle.py",
-    "skills/plan-authoring/SKILL.md",
-    "skills/prd-authoring/SKILL.md",
-    "skills/spec-authoring/SKILL.md",
-    "skills/test-plan-authoring/SKILL.md",
-    "tests/integration/test_artifact_review_cli.py",
-    "tests/unit/test_artifact_review.py",
-    "tests/unit/test_workflow_policy.py"
+    "docs/plans/2026-08-12-delivery-graph-prd-translation.md",
+    "docs/prd/delivery-graph-orchestrator-zh.md"
   ],
   "artifacts": {
-    "positioning": ["docs/roadmap/delivery-graph-orchestrator.md"],
-    "prd": ["docs/prd/delivery-graph-orchestrator.md"],
-    "spec": ["docs/specs/delivery-graph-orchestrator.md"],
-    "plan": ["docs/plans/2026-08-12-delivery-graph-orchestrator.md"],
-    "test_plan": ["docs/test-plans/delivery-graph-orchestrator.md"]
+    "lean_scope": ["docs/plans/2026-08-12-delivery-graph-prd-translation.md"]
   },
   "incidents": []
 }
