@@ -1,0 +1,23 @@
+# Codex CLI Execpolicy rules (place in ~/.codex/rules/irreversible.rules)
+# Pair with config/hooks/codex-hooks.example.json to also inspect wrapped commands.
+# Verify with:
+#   codex execpolicy check --pretty --rules ~/.codex/rules/irreversible.rules -- git push origin main
+
+prefix_rule(pattern = ["git", "push"], decision = "forbidden")
+prefix_rule(pattern = ["git", "reset", "--hard"], decision = "forbidden")
+prefix_rule(pattern = ["git", "branch", "-D"], decision = "forbidden")
+prefix_rule(pattern = ["git", "clean", "-f"], decision = "forbidden")
+prefix_rule(pattern = ["git", "clean", "--force"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "load"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "unload"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "bootstrap"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "bootout"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "kickstart"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "start"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "stop"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "kill"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "enable"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "disable"], decision = "forbidden")
+prefix_rule(pattern = ["launchctl", "remove"], decision = "forbidden")
+prefix_rule(pattern = ["pkill", "-f"], decision = "forbidden")
+prefix_rule(pattern = ["killall"], decision = "forbidden")

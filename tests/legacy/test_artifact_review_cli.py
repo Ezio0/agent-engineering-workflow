@@ -63,6 +63,7 @@ def _run(project_root, paths):
             str(
                 project_root
                 / "skills"
+                / "archive"
                 / "orchestrate-delivery-graph"
                 / "scripts"
                 / "validate_artifact_bundle.py"

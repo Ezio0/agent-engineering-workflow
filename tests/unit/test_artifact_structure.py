@@ -13,7 +13,7 @@ def test_t1_empty_shell_fails_structure(tmp_path, project_root):
     workflow.mkdir()
     payload = {
         "schema_version": "1.0",
-        "workflow_version": "3.1.0",
+        "workflow_version": "4.0.0",
         "task_id": "TASK-SHELL",
         "tier_decision": {"declared": "T1", "suggested": "T1"},
         "roles": {
@@ -45,7 +45,7 @@ def _validate_lean(tmp_path, project_root, content):
     workflow.mkdir()
     payload = {
         "schema_version": "1.0",
-        "workflow_version": "3.1.0",
+        "workflow_version": "4.0.0",
         "task_id": "TASK-STRUCTURE",
         "tier_decision": {"declared": "T1", "suggested": "T1"},
         "roles": {

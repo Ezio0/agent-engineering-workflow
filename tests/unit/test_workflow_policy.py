@@ -7,9 +7,13 @@ from core.workflow_policy import PolicyError, load_policy
 
 def test_bundled_policy_loads(project_root):
     policy = load_policy(project_root / "config" / "workflow-policy.json")
-    assert policy.policy_version == "3.1.0"
+    assert policy.policy_version == "4.0.0"
     assert set(policy.tiers) == {"T0", "T1", "T2", "T3"}
     assert policy.tiers["T3"]["lane"] == "emergency"
+    assert policy.raw["commit_evidence"] == {
+        "candidate_required": False,
+        "receipt_required": False,
+    }
 
 
 def test_unknown_policy_schema_fails(tmp_path):
@@ -87,4 +91,15 @@ def test_policy_rejects_boolean_revision_budget(tmp_path, project_root):
     path = tmp_path / "policy.json"
     path.write_text(json.dumps(bundled), encoding="utf-8")
     with pytest.raises(PolicyError, match="max_revision_cycles"):
+        load_policy(path)
+
+
+def test_policy_rejects_non_boolean_commit_evidence(tmp_path, project_root):
+    bundled = json.loads(
+        (project_root / "config" / "workflow-policy.json").read_text(encoding="utf-8")
+    )
+    bundled["commit_evidence"]["candidate_required"] = "no"
+    path = tmp_path / "policy.json"
+    path.write_text(json.dumps(bundled), encoding="utf-8")
+    with pytest.raises(PolicyError, match="candidate_required"):
         load_policy(path)

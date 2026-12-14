@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 # 加载 gate-check.py（文件名含连字符，需手动导入）
-SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
+SCRIPTS_DIR = Path(__file__).resolve().parents[2] / "scripts" / "archive"
 sys.path.insert(0, str(SCRIPTS_DIR))
 
 import importlib.util

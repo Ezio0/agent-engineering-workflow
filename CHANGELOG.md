@@ -9,6 +9,46 @@ For the Chinese version, see [`CHANGELOG.zh.md`](CHANGELOG.zh.md).
 
 ---
 
+## [4.0.0] - 2026-12-14
+
+### Changed
+
+- Refocused Agent Engineering Workflow into a platform-neutral engineering
+  standards library with seven self-contained Skills (`skills/`) and two
+  read-only reviewer agents (`agents/`).
+- Bumped Policy version to `4.0.0` and made Candidate and Commit Receipt
+  explicitly optional (`commit_evidence.candidate_required = false`,
+  `receipt_required = false`) while retaining the CLI subcommands for projects
+  that opt in.
+- Updated supported coding tools to Codex, Claude Code, Antigravity, and Qoder
+  with bilingual platform mappings under `docs/platforms/`.
+- Harvested slimmed `references/` guides, independent reviewer agent prompts,
+  and Qoder plugin packaging (`.qoder-plugin/plugin.json`, ADR 0007).
+
+### Added
+
+- Shared irreversible-command guard (`config/guard/irreversible-commands.json`
+  and `scripts/guard_irreversible.py`) supporting Claude Code, Antigravity,
+  Qoder, and Codex hook protocols, plus templates under `config/hooks/`.
+- Config-driven tool registry (`config/tools.example.json`) and symlink
+  installer (`scripts/install_skills.sh`).
+- Bilingual `docs/workflow/core-lifecycle-zh.md` and bilingual mappings for all
+  four active tools.
+
+### Archived
+
+- Moved `orchestrate-delivery-graph`, `global-launch-review`, and
+  `multi-agent-coordination` to `skills/archive/`; merged worktree/rebase
+  hygiene into `project-governance`.
+- Moved `config/delivery-graph.json` to `config/archive/`,
+  `core/artifact_review.py` to `core/legacy/`, `scripts/gate-check.py` to
+  `scripts/archive/`, and their tests to `tests/legacy/` (skipped by default;
+  run with `--run-legacy`).
+- Moved legacy v2 numbered handbooks (`docs/00–12`, `90`) to
+  `docs/archive/handbook-v2/` while keeping bilingual redirect pages at
+  `docs/11-governance/` and `docs/90-pitfalls/`.
+- Moved Hermes and OpenClaw mappings to `docs/archive/platforms/`.
+
 ## [3.1.0] - 2026-08-10
 
 ### Changed

@@ -54,7 +54,7 @@ def _write_t3_project(root, incident):
     incident_path.write_text(json.dumps(payload), encoding="utf-8")
     manifest = {
         "schema_version": "1.0",
-        "workflow_version": "3.1.0",
+        "workflow_version": "4.0.0",
         "task_id": "HOTFIX-001",
         "tier_decision": {"declared": "T3", "suggested": "T3"},
         "roles": {
@@ -123,7 +123,7 @@ def test_t3_with_empty_incident_list_fails(tmp_path, project_root):
     placeholder.write_text("{}", encoding="utf-8")
     manifest = {
         "schema_version": "1.0",
-        "workflow_version": "3.1.0",
+        "workflow_version": "4.0.0",
         "task_id": "HOTFIX-EMPTY",
         "tier_decision": {"declared": "T3", "suggested": "T3"},
         "roles": {

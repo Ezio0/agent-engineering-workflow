@@ -8,7 +8,7 @@ from core.workflow_manifest import ManifestError, load_manifest
 def write_manifest(root, **updates):
     payload = {
         "schema_version": "1.0",
-        "workflow_version": "3.1.0",
+        "workflow_version": "4.0.0",
         "task_id": "TASK-001",
         "tier_decision": {"declared": "T1", "suggested": "T1"},
         "roles": {

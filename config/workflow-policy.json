@@ -1,6 +1,10 @@
 {
   "schema_version": "1.0",
-  "policy_version": "3.1.0",
+  "policy_version": "4.0.0",
+  "commit_evidence": {
+    "candidate_required": false,
+    "receipt_required": false
+  },
   "tiers": {
     "T0": {
       "lane": "normal",
@@ -130,12 +134,20 @@
       "docs/plans",
       "docs/test-plans",
       "skills",
+      "agents",
+      ".qoder-plugin",
+      "config/guard",
+      "config/hooks",
+      "config/tools.example.json",
       "examples",
       "scripts",
       "tests"
     ],
     "exclude_paths": [
       "skills/archive",
+      "scripts/archive",
+      "core/legacy",
+      "tests/legacy",
       "config/workflow-policy.json"
     ],
     "patterns": {

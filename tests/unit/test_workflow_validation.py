@@ -99,7 +99,7 @@ def test_json_report_has_stable_fields(tmp_path, project_root):
         load_manifest(tmp_path, path),
     )
     payload = report.as_dict()
-    assert payload["policy_version"] == "3.1.0"
+    assert payload["policy_version"] == "4.0.0"
     assert payload["declared_tier"] == "T1"
     assert isinstance(payload["gate_results"], list)
 

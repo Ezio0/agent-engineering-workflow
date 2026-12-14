@@ -6,11 +6,11 @@ import json
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[3]
+REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from core.artifact_review import (  # noqa: E402
+from core.legacy.artifact_review import (  # noqa: E402
     ArtifactReviewError,
     load_delivery_graph,
     reduce_verdict,
@@ -34,7 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--verdict", type=Path, required=True)
     parser.add_argument(
-        "--graph", type=Path, default=REPO_ROOT / "config" / "delivery-graph.json"
+        "--graph", type=Path, default=REPO_ROOT / "config" / "archive" / "delivery-graph.json"
     )
     parser.add_argument(
         "--policy", type=Path, default=REPO_ROOT / "config" / "workflow-policy.json"

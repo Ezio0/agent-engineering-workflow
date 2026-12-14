@@ -43,9 +43,9 @@ feature documents use the directories above.
 
 ## Product Boundary
 
-The repository defines a platform-neutral workflow core. Platform-specific
-sections explain how the same concepts map to Hermes, Codex, Claude Code,
-OpenClaw, or another runtime.
+The repository defines a platform-neutral standards library. Platform-specific
+sections explain how the same concepts map to Codex, Claude Code, Antigravity,
+Qoder, or another registered coding tool.
 
 Universal examples use role-based actors such as “product manager,”
 “engineering lead,” “human owner,” “authorized committer,” “coordinator

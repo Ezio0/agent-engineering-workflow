@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "description": "Tool registry for installing shared skills, reviewer agents and irreversible-command hooks. Copy to config/tools.json and adjust local paths if needed (do not commit config/tools.json with personal paths).",
+  "tools": {
+    "codex": {
+      "enabled": true,
+      "skills_dir": "~/.codex/skills",
+      "agents_dir": null,
+      "rules_file": "AGENTS.md",
+      "hook_config_file": "~/.codex/hooks.json",
+      "hook_template": "config/hooks/codex-hooks.example.json",
+      "execpolicy_template": "config/hooks/codex-execpolicy.example.rules",
+      "platform_doc_en": "docs/platforms/codex.md",
+      "platform_doc_zh": "docs/platforms/codex-zh.md"
+    },
+    "claude-code": {
+      "enabled": true,
+      "skills_dir": "~/.claude/skills",
+      "agents_dir": "~/.claude/agents",
+      "rules_file": "CLAUDE.md",
+      "hook_config_file": "~/.claude/settings.json",
+      "hook_template": "config/hooks/claude-code-settings.example.json",
+      "platform_doc_en": "docs/platforms/claude-code.md",
+      "platform_doc_zh": "docs/platforms/claude-code-zh.md"
+    },
+    "antigravity": {
+      "enabled": true,
+      "skills_dir": "~/.agents/skills",
+      "agents_dir": null,
+      "rules_file": "AGENTS.md",
+      "hook_config_file": "~/.gemini/config/hooks.json",
+      "hook_template": "config/hooks/antigravity-hooks.example.json",
+      "platform_doc_en": "docs/platforms/antigravity.md",
+      "platform_doc_zh": "docs/platforms/antigravity-zh.md"
+    },
+    "qoder": {
+      "enabled": true,
+      "skills_dir": "~/.qoder/skills",
+      "agents_dir": "~/.qoder/agents",
+      "rules_file": "AGENTS.md",
+      "hook_config_file": "~/.qoder/settings.json",
+      "hook_template": "config/hooks/qoder-settings.example.json",
+      "plugin_manifest": ".qoder-plugin/plugin.json",
+      "platform_doc_en": "docs/platforms/qoder.md",
+      "platform_doc_zh": "docs/platforms/qoder-zh.md"
+    }
+  }
+}

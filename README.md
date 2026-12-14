@@ -1,7 +1,8 @@
 # Agent Engineering Workflow
 
-> A platform-neutral, executable workflow for delivering agent-assisted
-> software from positioning through reviewed commit and retrospective.
+> A platform-neutral engineering standards library: one set of rules, one shared
+> skill source for every coding tool, and one deterministic guard against
+> irreversible commands.
 
 [中文](README.zh.md) · [Quickstart](QUICKSTART.md) ·
 [Core lifecycle](docs/workflow/core-lifecycle.md) ·
@@ -9,27 +10,29 @@
 
 ## What It Provides
 
-- One machine-readable T0–T3 contract.
-- Explicit project Manifests instead of modification-time document discovery.
-- Review-before-commit using canonical Candidate and Review IDs.
-- Policy-enforced reviewer roles and implementer/reviewer separation.
-- Commit Receipt verification against the approved Git tree and untampered Review.
-- Schema-valid, incident-first T3 evidence and follow-up auditing.
-- Executable T1 and T2 examples.
-- Platform mappings for Hermes, Codex, Claude Code, and OpenClaw.
+- One machine-readable T0–T3 Tier contract (`config/workflow-policy.json`).
+- Seven self-contained Skills (`skills/`) and two read-only reviewer agents
+  (`agents/`) shared across Codex, Claude Code, Antigravity, and Qoder.
+- Config-driven skill installation (`config/tools.example.json` +
+  `scripts/install_skills.sh`) and Qoder plugin packaging
+  (`.qoder-plugin/plugin.json`).
+- One shared irreversible-command guard
+  (`config/guard/irreversible-commands.json` + `scripts/guard_irreversible.py`)
+  with hook templates for every supported tool (`config/hooks/`).
+- Optional Manifest, Candidate, Review, and Commit Receipt CLI tools
+  (`scripts/check_workflow.py`) for projects that need tamper-evident commit
+  records.
+- Executable T1 and T2 examples (`examples/`).
 
 ## Quick Validation
 
 ```bash
+python3 -B -m pytest -p no:cacheprovider -q
 python3 scripts/check_workflow.py check --project-root examples/minimal-t1
 python3 scripts/check_workflow.py check --project-root examples/full-t2
 python3 scripts/check_workflow.py check --project-root .
-```
-
-Run tests:
-
-```bash
-python3 -B -m pytest -p no:cacheprovider -q
+python3 scripts/bilingual_lint.py --strict .
+python3 scripts/check_content_neutrality.py
 ```
 
 ## Canonical Workflow
@@ -41,43 +44,43 @@ Executable Tier rules and thresholds live in
 
 ```text
 Positioning → PRD → Spec → Plan → Test Plan
-→ Implementation → Candidate → Review
-→ Authorized Commit → Commit Receipt → Retro
+→ Implementation → Verification → Independent Review
+→ Authorized Commit → Retro
 ```
 
-T0 and T1 use the lean requirements declared by Policy. T3 is an emergency
-lane that begins with an incident record.
+T0 and T1 use lean paths declared by Policy. T3 is an emergency lane starting
+with a structured incident record. Candidate and Commit Receipt are optional
+under 4.0.0.
 
 ## Platform Mappings
 
-- [Hermes](docs/platforms/hermes.md)
 - [Codex](docs/platforms/codex.md)
 - [Claude Code](docs/platforms/claude-code.md)
-- [OpenClaw](docs/platforms/openclaw.md)
+- [Antigravity](docs/platforms/antigravity.md)
+- [Qoder](docs/platforms/qoder.md)
 
-Mappings explain runtime mechanics. They cannot redefine the universal Tier
-contract or approval lifecycle.
+Adding another tool uses the [mapping template](docs/platforms/mapping-template.md).
+Mappings explain tool integration; they cannot redefine Tier rules or approval
+boundaries.
 
 ## Repository Structure
 
 | Path | Purpose |
 |---|---|
-| `config/` | Versioned workflow data and thresholds |
-| `core/` | Platform-neutral engine logic |
-| `scripts/` | CLI adapters and compatibility tools |
-| `docs/workflow/` | Canonical lifecycle |
-| `docs/platforms/` | Runtime mappings |
-| `docs/prd`, `docs/specs`, `docs/impact` | Active product/design documents |
+| `skills/` | Seven active self-contained Skills (`skills/archive/` holds retired ones) |
+| `agents/` | Two read-only independent reviewer agents |
+| `config/` | Workflow Policy, tool registry example, irreversible-command guard, hook templates |
+| `core/` | Platform-neutral policy, classification, validation and optional evidence modules (`core/legacy/` holds archived delivery-graph code) |
+| `scripts/` | Workflow CLI, irreversible-command guard, skill installer, linters (`scripts/archive/` holds legacy `gate-check.py`) |
+| `docs/workflow/` | Canonical lifecycle (EN/ZH) |
+| `docs/platforms/` | Tool mappings (EN/ZH); retired platforms are under `docs/archive/platforms/` |
+| `docs/archive/` | Archived v2 handbooks (`handbook-v2/`) and historical design records |
 | `examples/` | Executable T1 and T2 fixtures |
-| `tests/` | Unit and integration coverage |
-
-Numbered handbook directories are retained as historical/reference material
-during migration. When they conflict with the canonical lifecycle or Policy,
-the canonical sources win.
+| `tests/` | Unit and integration tests (`tests/legacy/` holds archived tests, skipped by default) |
 
 ## Current Version
 
-Workflow model: **3.1.0**.
+Workflow model: **4.0.0** (standards library).
 
 ## License
 

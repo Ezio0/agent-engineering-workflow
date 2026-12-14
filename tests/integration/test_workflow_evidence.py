@@ -34,7 +34,7 @@ def git_project(tmp_path):
     (workflow / "scope.md").write_text("# Scope\n", encoding="utf-8")
     manifest = {
         "schema_version": "1.0",
-        "workflow_version": "3.1.0",
+        "workflow_version": "4.0.0",
         "task_id": "TASK-EVIDENCE",
         "tier_decision": {"declared": "T1", "suggested": "T1"},
         "roles": {

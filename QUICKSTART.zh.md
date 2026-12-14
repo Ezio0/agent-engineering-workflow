@@ -1,76 +1,75 @@
 # 快速开始
 
-> 五分钟内运行一个真实的 T1 或 T2 工作流检查。
+> 把共享 Skills 和不可逆命令拦截接入你的编码工具，并按需运行工作流检查。
 
 [English](QUICKSTART.md)
 
 ## 前置条件
 
-- Python 3.9 或更新版本
+- Python 3.9 或更高版本
 - Git
 
-## 运行仓库示例
+## 1. 安装共享 Skills 与评审 Agent
+
+复制工具登记表示例，按本机路径调整（`config/tools.json` 已被 `.gitignore` 忽略，
+不要提交）：
+
+```bash
+cp config/tools.example.json config/tools.json
+./scripts/install_skills.sh --dry-run
+./scripts/install_skills.sh
+```
+
+脚本会从本仓库单一来源把 7 个在用 Skills（以及支持目录加载工具的 2 个只读评审
+agent）symlink 到 Codex、Claude Code、Antigravity 和 Qoder。Qoder IDE 也可以直接
+通过 `.qoder-plugin/plugin.json` 导入本仓库根目录。
+
+## 2. 接入不可逆命令拦截
+
+先在本地测试共享拦截规则：
+
+```bash
+python3 scripts/guard_irreversible.py --command "git status"      # 退出码 0（放行）
+python3 scripts/guard_irreversible.py --command "git push origin" # 退出码 2（拦截）
+```
+
+然后把 `config/hooks/` 下对应模板合入各工具的 hook 配置（将 `<AEW_REPO_ROOT>`
+替换为本机仓库路径）：
+
+- **Codex**：`config/hooks/codex-hooks.example.json`（`~/.codex/hooks.json`）与
+  `config/hooks/codex-execpolicy.example.rules`
+- **Claude Code**：`config/hooks/claude-code-settings.example.json`
+  （`~/.claude/settings.json`）
+- **Antigravity**：`config/hooks/antigravity-hooks.example.json`
+  （全局 `~/.gemini/config/hooks.json`，或工作区 `<workspace>/.agents/hooks.json`）
+- **Qoder**：`config/hooks/qoder-settings.example.json`
+  （`~/.qoder/settings.json`）
+
+在每个工具里尝试执行 `git push --dry-run`，确认均被拦截即完成冒烟验证。
+
+## 3. 运行自带示例
 
 ```bash
 python3 scripts/check_workflow.py check --project-root examples/minimal-t1
 python3 scripts/check_workflow.py check --project-root examples/full-t2
 ```
 
-两个命令都应以 `PASS` 结束。
+两条命令都应以 `PASS` 结束。
 
-## 启动新项目
+## 4. 对项目分级与校验（可选 Manifest）
 
-可以复制 T1 示例，也可以建立以下文件：
-
-```text
-.workflow/manifest.json
-docs/lean-scope.md
-```
-
-Manifest 显式声明：
-
-- Workflow 和 Schema 版本
-- Task ID
-- 建议 Tier 和声明 Tier
-- 审批角色与时间
-- Policy 要求的每个角色对应的明确执行者身份
-- 当前任务精确的项目相对 Target Files
-- 精确制品路径
-
-T1 精简范围必须包含：范围、验收标准、关键用户旅程、测试边界、Review 边界和
-Commit 边界。
-
-验证命令：
-
-```bash
-python3 scripts/check_workflow.py check --project-root <project>
-```
-
-## 判断当前工作 Tier
+启用了 `.workflow/manifest.json` 的项目可以运行：
 
 ```bash
 python3 scripts/check_workflow.py classify --project-root <project>
+python3 scripts/check_workflow.py check --project-root <project>
 ```
 
-阈值和路径匹配器来自 `config/workflow-policy.json`，不写死在引擎中，也不在本文
-重复定义。把最终决策写入 Manifest；降级需要理由和 Human owner 批准。
+阈值和路径匹配规则来自 `config/workflow-policy.json`。
 
-`check` 会重新计算当前工作树的 Tier。如果 Manifest 中记录的建议 Tier 低于当前
-工作树结果，校验会失败。
+## 5. 可选的 Candidate 与 Commit Receipt
 
-## T2
-
-使用 `examples/full-t2/` 作为可执行骨架：
-
-```text
-Positioning → PRD → Spec → Plan → Test Plan
-```
-
-Gate 通过后，按照
-[`docs/workflow/core-lifecycle.md`](docs/workflow/core-lifecycle.md)
-生成 Candidate、完成 Review、授权 Commit 并验证 Receipt。
-
-证据命令要求显式记录执行者身份：
+4.0.0 起 Candidate 和 Commit Receipt 为可选项。需要防篡改提交记录的项目仍可按需使用：
 
 ```bash
 python3 scripts/check_workflow.py candidate \
@@ -86,7 +85,7 @@ python3 scripts/check_workflow.py review \
   --reviewer-id <manifest-assigned-reviewer-id> \
   --outcome APPROVED > review.json
 
-# Authorized committer 在这里提交与 Candidate 完全一致的暂存内容。
+# 取得明确提交授权并提交完全一致的暂存树后：
 
 python3 scripts/check_workflow.py receipt \
   --project-root <project> \
@@ -96,17 +95,9 @@ python3 scripts/check_workflow.py receipt \
   --commit HEAD > receipt.json
 ```
 
-Candidate 会把当前 Manifest 哈希和角色分配绑定到候选树。Review 与 Receipt 会重新
-加载同一 Manifest；actor ID 属于可审计声明，如需身份真实性证明，仍须由平台完成认证。
+## 平台映射
 
-每个 Git worktree 只承载一个任务，避免活动 Manifest 和暂存 Candidate 与其他任务
-冲突。
-
-## 平台使用
-
-通用规则不依赖运行时。具体映射见：
-
-- [Hermes](docs/platforms/hermes.md)
-- [Codex](docs/platforms/codex.md)
-- [Claude Code](docs/platforms/claude-code.md)
-- [OpenClaw](docs/platforms/openclaw.md)
+- [Codex](docs/platforms/codex-zh.md)
+- [Claude Code](docs/platforms/claude-code-zh.md)
+- [Antigravity](docs/platforms/antigravity-zh.md)
+- [Qoder](docs/platforms/qoder-zh.md)

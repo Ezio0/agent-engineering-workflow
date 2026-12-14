@@ -1,46 +1,55 @@
 # Codex Platform Mapping
 
-Codex acts as a coordinator or worker according to the active task. Local file
-editing and test execution map to implementation; an explicit user instruction
-or configured approval maps to an irreversible action boundary.
+> Chinese version: [codex-zh.md](codex-zh.md)
 
-Use the same Manifest, Candidate ID, Review Decision, and Commit Receipt as the
-core lifecycle. A Codex thread that implemented the Candidate must not be
-treated as the independent Technical reviewer when separation is required.
+This mapping connects Codex to the platform-neutral
+[core lifecycle](../workflow/core-lifecycle.md) without redefining Tier gates
+or authorization boundaries.
 
-## Project Instructions
+## 1. Loading Shared Skills and Rules
 
-Use a tracked `AGENTS.md` at the workspace root for universal workflow rules and
-the nearest project or module `AGENTS.md` for local commands, architecture, and
-gotchas. Tool-specific legacy files may be migrated only after their useful
-project knowledge is preserved in `AGENTS.md`.
+- **Skills**: run `scripts/install_skills.sh --tool codex` to symlink active
+  `skills/*` (excluding `archive/`) into `~/.codex/skills/`.
+- **Rules**: Codex loads `AGENTS.md` automatically at workspace and repository
+  roots.
+- **Independent review**: a Codex thread that implemented a change must not act
+  as its independent Technical reviewer. Run the review in a separate read-only
+  thread using `agents/workflow-artifact-reviewer.md` or
+  `agents/workflow-technical-reviewer.md`.
 
-## Task Isolation and Actors
+## 2. Irreversible-Command Guard
 
-- Use one Git worktree and one active Manifest per delivery task.
-- Record a stable, non-secret actor identifier for the implementing Codex task.
-- Use a separately assigned Codex task or a human Technical reviewer for
-  independent Review; do not relabel the implementing task as the reviewer.
-- Reviewer actor identity must match the Manifest assignment; identity, role,
-  outcome, Manifest hash, and Review ID are retained as detached evidence.
+Codex supports two complementary layers backed by the shared list in
+[`config/guard/irreversible-commands.json`](../../config/guard/irreversible-commands.json):
 
-## Authority Mapping
+1. **`PreToolUse` hook** (`~/.codex/hooks.json`): merge
+   [`config/hooks/codex-hooks.example.json`](../../config/hooks/codex-hooks.example.json)
+   (replacing `<AEW_REPO_ROOT>` with your local checkout path) and trust the
+   hook via `/hooks`. On a blocked command, `scripts/guard_irreversible.py --protocol codex`
+   prints the reason to `stderr` and exits with code `2`.
+2. **Execpolicy prefix rules** (`~/.codex/rules/irreversible.rules`): copy
+   [`config/hooks/codex-execpolicy.example.rules`](../../config/hooks/codex-execpolicy.example.rules)
+   to forbid high-risk command prefixes natively. Test with:
 
-- File edits and tests do not imply commit authority.
-- Candidate approval authorizes only the exact staged tree.
-- Commit authority does not imply push, merge, deployment, release, message
-  sending, or cross-project changes.
-- Codex should stop and request direction whenever the next action crosses one
-  of those boundaries without explicit authorization.
+```bash
+codex execpolicy check --pretty --rules ~/.codex/rules/irreversible.rules -- git push origin main
+```
 
-## CLI Mapping
+## 3. Authority Boundaries
 
-Run `check_workflow.py classify` before implementation, maintain exact
-`target_files` in the active Manifest, run `check` before handoff, and use the
-`candidate`, `review`, and `receipt` commands for the corresponding state
-transitions. Codex does not treat a green test run as a substitute for the
-independent Review or Receipt.
+- Passing tests, green checks or review approval never authorize `git commit`,
+  `git push`, `merge`, `deploy`, `release` or external communication.
+- Never bypass a required human gate by changing approval policies or sandbox
+  flags.
+- Projects that opt into Candidate / Commit Receipt verification may still call
+  `scripts/check_workflow.py candidate`, `review`, and `receipt`; they are
+  optional under Policy 4.0.0.
 
-The CLI validates actor-ID claims against the Manifest but does not authenticate
-the operating-system or Codex caller. Use a trusted platform approval or CI
-identity boundary when proof of the human or agent identity is required.
+## 4. Smoke Check
+
+1. Run `./scripts/install_skills.sh --tool codex --dry-run` and install manually.
+2. Configure `~/.codex/hooks.json` (and trust it with `/hooks`) and/or
+   `~/.codex/rules/irreversible.rules`.
+3. Trigger `prd-authoring` in a Codex thread and confirm it loads from the
+   symlinked source.
+4. Attempt `git push --dry-run` and confirm Codex blocks execution.

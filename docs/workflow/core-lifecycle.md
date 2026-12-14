@@ -1,22 +1,28 @@
 # Platform-Neutral Core Lifecycle
 
 > Status: Canonical
-> Policy: `config/workflow-policy.json`
-> Version: 3.1.0
+> Policy: `config/workflow-policy.json` (version 4.0.0)
+> Lifecycle version: 4.0.0
+> Chinese version: [core-lifecycle-zh.md](core-lifecycle-zh.md)
+
+Version 4.0.0 turns the workflow into a lean standards library. Candidate and
+Commit Receipt are optional evidence tools; artifact-gate automation through a
+delivery graph is archived. Tier gates, independent review and explicit
+authorization of irreversible actions remain mandatory.
 
 ## 1. Roles
 
 The core workflow uses roles, never a person's name or runtime Profile ID:
 
-- **Human owner**: approves product scope and exceptional Tier decisions.
+- **Human owner**: approves product scope, exceptional Tier decisions and every irreversible action.
 - **Product reviewer**: approves user value and acceptance criteria.
 - **Technical reviewer**: independently reviews technical evidence.
-- **Authorized committer**: performs the irreversible commit action.
+- **Authorized committer**: performs a commit after explicit authorization.
 - **Coordinator agent**: routes tasks and assembles evidence.
 - **Worker agent**: implements a bounded task without extending its authority.
 
 One person or system may hold multiple roles only when the selected Policy
-allows it. Implementation and independent Review must remain separate when the
+allows it. Implementation and independent review must remain separate when the
 Policy requires separation.
 
 ## 2. Canonical Tier Contract
@@ -38,116 +44,73 @@ suggestion is lower than that live result.
 Every Policy-required role must map to a concrete actor identity in the
 Manifest. Placeholder role assignments do not pass validation.
 
-## 3. Delivery State Machine
+## 3. Delivery Flow
 
 ```text
 DRAFT
   → GATES_APPROVED
   → IMPLEMENTING
-  → CANDIDATE_CREATED
+  → VERIFIED
   → REVIEW_APPROVED
-  → COMMITTED
-  → RECEIPT_VERIFIED
-  → RETRO_COMPLETE
+  → COMMITTED        (only after explicit authorization)
+  → RETRO_COMPLETE   (T2 and T3)
 ```
 
 `CHANGES_REQUESTED` returns to `IMPLEMENTING` and invalidates the previous
-Candidate approval. `BLOCKED` preserves evidence and requires an explicit
-unblock decision.
+approval. `BLOCKED` preserves evidence and requires an explicit unblock
+decision.
 
-## 4. Artifact Gate Automation
+Document gates (Positioning, PRD, Spec, Plan, Test Plan) pass by human sign-off
+or by an independent reviewer's PASS. Replacing a human gate with automated
+review requires the human owner's explicit approval.
 
-Before Implementation, a project may automate reversible artifact transitions
-with `config/delivery-graph.json` and the Policy `artifact_review` contract.
-The human owner first approves one Authority Envelope containing the goal,
-non-goals, exact targets, allowed change kinds, and authorized actions. Each
-artifact then requires deterministic validation and a review verdict from an
-actor distinct from its author.
+## 4. Implementation and Verification
 
-Routine findings may loop through author and independent reviewer up to the
-configured revision limit. A passing artifact review authorizes only the next
-reversible graph node. Scope or authority expansion, reviewer conflict,
-non-convergence, and all irreversible actions return to a human Gate. Missing
-independent-review capability fails closed; author self-review is not a
-fallback.
+Implementation follows the approved scope, Plan and Test Plan:
 
-Artifact state binds a non-empty set of project-relative reviewed targets, all
-of which must be included in the Authority Envelope. Actor identifiers must be
-canonical and independence is checked case-insensitively. Graph nodes declare
-terminal and human-authority semantics, which must agree with Policy. Every
-decision records its current node, input verdict, and canonical input-record
-digests so it cannot be reused for a different bundle.
+1. Change only the declared Target Files.
+2. Write or update tests before the behavior they cover.
+3. Run the checks required by the Tier and the project, and keep their results.
+4. Stop before any irreversible action.
 
-Reduction checks authority for the current action as well as the successor.
-Nodes marked as human-authority-required cannot be approved by artifact review.
-Revision counters and budgets are non-boolean integers; initial state has no
-prior digest and every revised state has one.
+## 5. Review
 
-Artifact review does not replace the Candidate review below. The Candidate
-still binds the exact staged tree, and commit still requires separately granted
-authority.
-
-## 5. Implementation and Candidate
-
-Implementation follows the approved Plan and Test Plan. Before commit:
-
-1. Stage only declared Target Files.
-2. Run the required tests and retain sanitized evidence.
-3. Generate a Candidate Package from the staged Git tree.
-4. Record the base commit, tree object ID, binary patch SHA-256, target files,
-   test-evidence hashes, declared Tier, implementer identity, and Candidate ID.
-5. Stop before `git commit`.
-
-The staged paths and declared Target Files must match exactly. Any content,
-base, target, identity, Tier, Manifest content, role assignment, or evidence
-change creates a new Candidate ID. Consumers recompute the canonical Candidate
-ID and verify the Manifest binding before trusting the record.
-
-Renames are evaluated without rename collapsing: both the deleted source path
-and added destination path must appear in Target Files. This prevents a rename
-from hiding an undeclared source deletion.
-
-## 6. Review
-
-The Technical reviewer evaluates the Candidate ID, target boundary, acceptance
-evidence, tests, deviations, and open issues.
-
-The detached Review Decision records the reviewer role and actor identity. The
-role must be allowed by Policy, the actor must exactly match the current
-Manifest assignment, and the reviewer identity must differ from the implementer
-when independent Review is required. The decision is one of:
+The Technical reviewer evaluates the target boundary, acceptance evidence,
+tests, deviations, and open issues. The reviewer must differ from the
+implementer when Policy requires independent review; author self-review is not
+a fallback. The decision is one of:
 
 - `APPROVED`
 - `CHANGES_REQUESTED`
 - `BLOCKED`
 
-Approval authorizes only the referenced Candidate ID. It does not authorize a
-different diff, push, merge, deployment, or unrelated change.
+Approval covers only the reviewed change. It never authorizes push, merge,
+deployment, release, external messages, or an unrelated change.
 
-The Review Decision has its own canonical Review ID. Receipt verification
-recomputes both record IDs before accepting the approval.
+## 6. Irreversible Actions
 
-## 7. Commit and Receipt
+Commit, push, merge, deployment, release and external communication each require
+explicit authorization from the human owner. Passing tests or an approved review
+is not authorization. The workflow engine never performs these actions.
 
-After approval, the Authorized committer performs the commit. The workflow
-engine does not commit.
+Each supported coding tool should enforce the shared irreversible-command list
+deterministically (for example through a pre-tool hook), so that the boundary
+does not depend on instructions alone.
 
-Receipt verification proves:
+## 7. Optional Candidate and Commit Receipt
 
-- Review outcome is `APPROVED`.
-- Review references the Candidate ID.
-- Candidate and Review payload IDs are canonical and match Policy.
-- Candidate, Review, reviewer, and committer match the same Manifest binding.
-- Reviewer role and independence satisfy the Candidate Tier.
-- Commit parent equals the Candidate base.
-- Commit tree equals the Candidate tree.
+Projects that need tamper-evident commit evidence may use the Candidate tools in
+`scripts/check_workflow.py`:
 
-The detached Commit Receipt records the final commit SHA without creating a
-self-referential commit.
+- `candidate` binds the staged Git tree, base commit, Target Files, test
+  evidence, Tier and Manifest hash into a canonical Candidate ID;
+- `review` records a Review Decision for that Candidate ID;
+- `receipt` verifies that the final commit tree and parent match the approved
+  Candidate.
 
-Manifest actor IDs are evidence claims, not cryptographic authentication. A
-platform or CI identity provider must authenticate the caller when identity
-proof is required.
+When a project adopts these tools, approval is scoped to one Candidate ID and
+any later change requires a new Candidate. Actor IDs in the Manifest are
+evidence claims, not cryptographic authentication.
 
 ## 8. T3 Incident Follow-Up
 
@@ -163,12 +126,17 @@ Retro fails validation.
 
 Platform mappings may define:
 
+- how a tool loads the shared skills, reviewer agents and rules
 - how roles map to runtime capabilities
 - how approval is captured
-- where detached evidence is retained
-- which operations the runtime cannot perform
+- how the irreversible-command guard is connected
 
 They may not redefine Tier requirements, lifecycle transitions, or the
-review-before-commit boundary.
+authorization boundary. See `docs/platforms/`.
 
-See `docs/platforms/`.
+## 10. Archived Mechanisms
+
+Artifact-gate automation through a delivery graph (Authority Envelope,
+deterministic reducer, `orchestrate-delivery-graph`) was archived in 4.0.0. Its
+code, configuration and tests remain under `core/legacy/`, `config/archive/`,
+`skills/archive/` and `tests/legacy/` for reference.

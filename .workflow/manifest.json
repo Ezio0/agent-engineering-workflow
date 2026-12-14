@@ -1,25 +1,35 @@
 {
   "schema_version": "1.0",
-  "workflow_version": "3.1.0",
-  "task_id": "DELIVERY-GRAPH-PRD-ZH",
+  "workflow_version": "4.0.0",
+  "task_id": "WORKFLOW-SLIMMING-V4",
   "tier_decision": {
     "declared": "T1",
-    "suggested": "T1",
+    "suggested": "T2",
+    "justification": "Human owner approved D1 lean-refactoring exception on 2026-12-14: use bilingual slimming plan, full verification, and independent review without separate Positioning/PRD/Spec.",
     "approved_by_role": "human-owner",
-    "approved_at": "2026-08-12T00:00:00Z"
+    "approved_at": "2026-12-14T09:06:00Z"
   },
   "roles": {
     "human-owner": "repository-owner",
-    "technical-reviewer": "technical-reviewer",
+    "technical-reviewer": "independent-technical-reviewer",
     "authorized-committer": "repository-owner"
   },
   "target_files": [
     ".workflow/manifest.json",
-    "docs/plans/2026-08-12-delivery-graph-prd-translation.md",
-    "docs/prd/delivery-graph-orchestrator-zh.md"
+    "config/workflow-policy.json",
+    "config/tools.example.json",
+    "config/guard/irreversible-commands.json",
+    "scripts/guard_irreversible.py",
+    "scripts/install_skills.sh",
+    "docs/workflow/core-lifecycle.md",
+    "docs/workflow/core-lifecycle-zh.md",
+    "docs/plans/2026-12-14-workflow-slimming.md",
+    "docs/plans/2026-12-14-workflow-slimming-zh.md"
   ],
   "artifacts": {
-    "lean_scope": ["docs/plans/2026-08-12-delivery-graph-prd-translation.md"]
+    "lean_scope": [
+      "docs/plans/2026-12-14-workflow-slimming.md"
+    ]
   },
   "incidents": []
 }

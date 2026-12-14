@@ -1,78 +1,78 @@
 # Agent Engineering Workflow
 
-> 一套平台无关、可执行的 Agent 辅助软件交付流程，覆盖从产品定位到评审后提交和复盘。
+> 一套平台无关的工程规范库：一份规则、一组所有编码工具共用的 Skills，以及一套
+> 确定性的不可逆命令拦截。
 
 [English](README.md) · [快速开始](QUICKSTART.zh.md) ·
-[核心生命周期](docs/workflow/core-lifecycle.md) ·
+[核心生命周期](docs/workflow/core-lifecycle-zh.md) ·
 [Policy](config/workflow-policy.json)
 
 ## 提供什么
 
-- 唯一、机器可读的 T0–T3 规则。
-- 使用显式项目 Manifest，不再根据文件修改时间猜测有效文档。
-- 使用规范化 Candidate ID 和 Review ID 实现 Review-before-commit。
-- 由 Policy 强制 Reviewer 角色以及实现者/评审者分离。
-- 验证最终 commit tree 与已批准 Candidate 和未被篡改的 Review 一致的 Commit Receipt。
-- 从结构化事故记录开始的 T3 证据和后续审计。
-- 可直接运行的 T1、T2 示例。
-- Hermes、Codex、Claude Code 和 OpenClaw 的独立平台映射。
+- 唯一、机器可读的 T0–T3 Tier 规则（`config/workflow-policy.json`）。
+- 7 个自包含的在用 Skills（`skills/`）与 2 个只读评审 agent（`agents/`），由
+  Codex、Claude Code、Antigravity 和 Qoder 共用。
+- 配置驱动的 Skill 安装（`config/tools.example.json` +
+  `scripts/install_skills.sh`）以及 Qoder 插件打包（`.qoder-plugin/plugin.json`）。
+- 唯一的不可逆命令拦截清单（`config/guard/irreversible-commands.json` +
+  `scripts/guard_irreversible.py`），以及各工具的 hook 模板（`config/hooks/`）。
+- 可选的 Manifest、Candidate、Review 与 Commit Receipt CLI 工具
+  （`scripts/check_workflow.py`），供需要防篡改提交记录的项目按需启用。
+- 可直接运行的 T1、T2 示例（`examples/`）。
 
 ## 快速验证
 
 ```bash
+python3 -B -m pytest -p no:cacheprovider -q
 python3 scripts/check_workflow.py check --project-root examples/minimal-t1
 python3 scripts/check_workflow.py check --project-root examples/full-t2
 python3 scripts/check_workflow.py check --project-root .
-```
-
-运行测试：
-
-```bash
-python3 -B -m pytest -p no:cacheprovider -q
+python3 scripts/bilingual_lint.py --strict .
+python3 scripts/check_content_neutrality.py
 ```
 
 ## 规范工作流
 
-规范生命周期见
-[平台无关核心生命周期](docs/workflow/core-lifecycle.md)。Tier 规则和阈值只存放在
-[`config/workflow-policy.json`](config/workflow-policy.json)。
+规范生命周期见[平台无关核心生命周期](docs/workflow/core-lifecycle-zh.md)。
+Tier 规则和阈值只存放在 [`config/workflow-policy.json`](config/workflow-policy.json)。
 
 ```text
 Positioning → PRD → Spec → Plan → Test Plan
-→ Implementation → Candidate → Review
-→ Authorized Commit → Commit Receipt → Retro
+→ Implementation → Verification → Independent Review
+→ Authorized Commit → Retro
 ```
 
-T0、T1 使用 Policy 声明的精简要求。T3 是从事故记录开始的紧急通道。
+T0、T1 使用 Policy 声明的精简路径；T3 是从结构化事故记录开始的紧急通道。4.0.0 起
+Candidate 与 Commit Receipt 改为可选项。
 
 ## 平台映射
 
-- [Hermes](docs/platforms/hermes.md)
-- [Codex](docs/platforms/codex.md)
-- [Claude Code](docs/platforms/claude-code.md)
-- [OpenClaw](docs/platforms/openclaw.md)
+- [Codex](docs/platforms/codex-zh.md)
+- [Claude Code](docs/platforms/claude-code-zh.md)
+- [Antigravity](docs/platforms/antigravity-zh.md)
+- [Qoder](docs/platforms/qoder-zh.md)
 
-平台映射只说明运行时怎样实现通用概念，不得重新定义 Tier 或审批生命周期。
+新增其他工具见[平台映射模板](docs/platforms/mapping-template-zh.md)。平台映射只说明
+工具集成方式，不能重新定义 Tier 规则或审批边界。
 
 ## 仓库结构
 
 | 路径 | 用途 |
 |---|---|
-| `config/` | 版本化工作流数据和阈值 |
-| `core/` | 平台无关引擎逻辑 |
-| `scripts/` | CLI 适配器和兼容工具 |
-| `docs/workflow/` | 规范生命周期 |
-| `docs/platforms/` | 运行时映射 |
-| `docs/prd`、`docs/specs`、`docs/impact` | 当前产品和设计文档 |
+| `skills/` | 7 个自包含的在用 Skills（已归档的位于 `skills/archive/`） |
+| `agents/` | 2 个只读独立评审 agent |
+| `config/` | Workflow Policy、工具登记表示例、不可逆命令拦截清单、hook 模板 |
+| `core/` | 平台无关的策略、分级、校验与可选证据模块（归档的 delivery-graph 代码在 `core/legacy/`） |
+| `scripts/` | 工作流 CLI、不可逆命令拦截、Skill 安装脚本与检查工具（旧版 `gate-check.py` 在 `scripts/archive/`） |
+| `docs/workflow/` | 规范生命周期（中英双语） |
+| `docs/platforms/` | 工具映射（中英双语）；已停用平台归档在 `docs/archive/platforms/` |
+| `docs/archive/` | 已归档的 v2 手册（`handbook-v2/`）与历史设计记录 |
 | `examples/` | 可执行 T1、T2 fixtures |
-| `tests/` | 单元和集成测试 |
-
-编号目录中的旧手册在迁移期作为历史和参考资料保留。若它们与规范生命周期或 Policy
-冲突，以规范来源为准。
+| `tests/` | 单元和集成测试（归档测试位于 `tests/legacy/`，默认不收集） |
 
 ## 当前版本
 
-工作流模型：**3.1.0**。
+工作流模型：**4.0.0**（规范库形态）。
 
 ## License
 

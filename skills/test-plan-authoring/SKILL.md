@@ -1,27 +1,15 @@
 ---
 name: test-plan-authoring
-description: >-
-  Write test plans that define Critical User Journeys (CUJ), test pyramid
-  structure, and mock strategy. Trigger: after a valid human or independent
-  artifact-review Plan Gate, before
-  Implementation.
-version: 1.0.0
-author: human owner Agent Workflow
+description: Design critical user journeys and verification for a requested test plan or governed Test Plan node. Exclude routine test execution and read-only diagnosis.
 license: MIT
 metadata:
-  hermes:
-    tags:
-      - workflow
-      - testing
-      - stage-04
-    related_skills:
-      - global-launch-review
-      - plan-authoring
-requires:
-  plan-authoring: ">=1.0.0"
+  version: 4.0.0
+  author: Agent Engineering Workflow
+  tags: [workflow, testing, test-plan]
+  related_skills: [plan-authoring, review-gate, project-governance]
 ---
 
-# Test Plan Authoring（Stage 04）
+# Test Plan Authoring
 
 ## 概述
 
@@ -30,26 +18,26 @@ Test Plan 回答"怎么知道做对了"。它在写代码前定义验证策略�
 ## 核心规则
 
 1. **CUJ（Critical User Journey）列表**：显式列出必须 100% 覆盖的关键用户路径
-2. **金字塔形**：unit > integration > E2E
-3. **Unit 覆盖率基线**：默认 ≥ 80%，可按项目调整
+2. **测试层次**：按风险把检查放在能验证行为的最低有效层；不要为凑数量添加测试
+3. **覆盖率要求**：使用项目 Policy 或批准的测试边界；示例阈值不是所有任务的门槛
 4. **无真实 PII**：只用合成 / 脱敏数据
 5. **每层有 mock 策略 + 速度预算**
 
-## 模板
+## 模板与检查单
 
-使用 `docs/04-test-plan/template_v1.0_zh.md`。
+正式撰写时按需读取 [模板](references/template.md) 和 [检查单](references/checklist.md)。
+模板服务于当前 Tier，不能强制配置或文案维护补齐不适用的测试层；历史清单中的数字
+须与当前 Policy 和已批准测试边界核对。人工路径由人类确认签字；经人类事先批准的
+独立评审也可作为评审依据，不能自我签字。
 
-## Checklist
+## 验证停止条件
 
-使用 `docs/04-test-plan/checklist_v1.0_zh.md` 验证。人工路径签字；delivery graph 路径接受绑定 Authority Envelope 的独立 artifact-review PASS，并由 reducer 决定是否推进。
+完成项目要求和变更相关的有效检查后，只有新改动、失败、过期或失配证据、
+未解决的具体风险才扩大或重跑。项目强制全量测试仍执行。文案和配置用有意义的
+格式、结构、链接或行为验证；不为证明改了文字而新建逐字匹配的测试。
 
 ## 与 Tier 系统的关系
 
 - T0（直做）：测试仍然必须，但不需要 Test Plan 文档
-- T1（轻量）：简化 Test Plan，至少有 CUJ 列表
+- T1（轻量）：在精简计划中说明 CUJ 和测试边界；项目未要求时不另建完整 Test Plan
 - T2（完整）：Test Plan 是强制 Gate
-
-## v2.3 变更
-
-覆盖率标准从写死的"Unit≥80%/Integration 100%/E2E 100%"改为 CUJ 标准。
-原因：组合爆炸导致 E2E 100% 不现实；写死数字导致垃圾测试。

@@ -3,7 +3,7 @@ from copy import deepcopy
 
 import pytest
 
-from core.artifact_review import (
+from core.legacy.artifact_review import (
     ArtifactReviewError,
     load_delivery_graph,
     reduce_verdict,
@@ -12,7 +12,7 @@ from core.artifact_review import (
 
 @pytest.fixture
 def graph(project_root):
-    return load_delivery_graph(project_root / "config" / "delivery-graph.json")
+    return load_delivery_graph(project_root / "config" / "archive" / "delivery-graph.json")
 
 
 @pytest.fixture

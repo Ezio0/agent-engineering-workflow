@@ -47,7 +47,7 @@ def test_review_subcommand_accepts_default_project_root(tmp_path, project_root):
     payload = {
         "schema_version": "1.0",
         "task_id": manifest["task_id"],
-        "policy_version": "3.1.0",
+        "policy_version": "4.0.0",
         "declared_tier": "T1",
         "implementer_id": "worker-1",
         "manifest_binding": manifest_binding,

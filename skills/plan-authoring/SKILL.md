@@ -1,28 +1,15 @@
 ---
 name: plan-authoring
-description: >-
-  Write implementation plans for features that have passed a human or
-  independent artifact-review Spec Gate.
-  Defines Phase breakdown, task sizing (XS/S/M), dependency graph,
-  and estimated vs actual time tracking. Trigger: after a valid Spec Gate,
-  before Test Plan.
-version: 1.0.0
-author: human owner Agent Workflow
+description: Write an implementation plan for approved requirements and design, or revise the Plan node of governed delivery. Exclude general advice and routine maintenance checklists.
 license: MIT
 metadata:
-  hermes:
-    tags:
-      - workflow
-      - planning
-      - stage-03
-    related_skills:
-      - global-launch-review
-      - spec-authoring
-requires:
-  spec-authoring: ">=1.0.0"
+  version: 4.0.0
+  author: Agent Engineering Workflow
+  tags: [workflow, planning, plan]
+  related_skills: [spec-authoring, test-plan-authoring, project-governance]
 ---
 
-# Plan Authoring（Stage 03）
+# Plan Authoring
 
 ## 概述
 
@@ -35,16 +22,14 @@ Plan 是 Spec 到可执行代码之间的桥梁。Spec 回答"做什么"，Plan 
 3. **依赖图无环**——T-NNN 被 T-MMM 阻塞时必须显式声明
 4. **预估耗时 + 实际耗时**——Retro 时回填，校准未来预估
 
-## 模板
+## 模板与检查单
 
-使用 `docs/03-plan/template_v1.0_zh.md`。
-
-## Checklist
-
-使用 `docs/03-plan/checklist_v1.0_zh.md` 验证。人工路径签字；delivery graph 路径接受绑定 Authority Envelope 的独立 artifact-review PASS，并由 reducer 决定是否推进。
+正式撰写时按需读取 [模板](references/template.md) 和 [检查单](references/checklist.md)。
+模板的阶段数量和示例不得取代当前任务的实际依赖与批准范围。
+人工路径由人类确认签字；经人类事先批准的独立评审也可作为评审依据，不能自我签字。
 
 ## 与 Tier 系统的关系
 
 - T0（直做）：不需要 Plan
-- T1（轻量）：Plan 是可选的，Lean Canvas 里有 Acceptance 即可
-- T2（完整）：Plan 是强制 Gate
+- T1（轻量）：一页计划即可，覆盖范围、验收、关键用户旅程和测试/评审/提交边界
+- T2（完整）：完整 Plan 是强制 Gate，通过后进入 `test-plan-authoring`

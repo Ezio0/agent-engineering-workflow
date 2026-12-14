@@ -9,6 +9,42 @@
 
 ---
 
+## [4.0.0] - 2026-12-14
+
+### 变更
+
+- 将 Agent Engineering Workflow 收敛为平台无关的工程规范库，保留 7 个自包含的在用
+  Skills（`skills/`）与 2 个只读评审 agent（`agents/`）。
+- Policy 版本升至 `4.0.0`，将 Candidate 与 Commit Receipt 明确改为可选项
+  （`commit_evidence.candidate_required = false`、`receipt_required = false`），
+  保留相关 CLI 子命令供有需要的项目按需启用。
+- 更新支持工具为 Codex、Claude Code、Antigravity 与 Qoder，并在
+  `docs/platforms/` 提供中英双语映射。
+- 从归档分支摘取精简的 `references/` 写作指南、独立评审 agent 定义以及 Qoder
+  插件打包（`.qoder-plugin/plugin.json`、ADR 0007）。
+
+### 新增
+
+- 共享的不可逆命令拦截（`config/guard/irreversible-commands.json` 与
+  `scripts/guard_irreversible.py`），支持 Claude Code、Antigravity、Qoder 与
+  Codex 的 hook 协议，并在 `config/hooks/` 提供各工具模板。
+- 配置驱动的工具登记表（`config/tools.example.json`）与 symlink 安装脚本
+  （`scripts/install_skills.sh`）。
+- 中文核心生命周期 `docs/workflow/core-lifecycle-zh.md` 及四个在用工具的中英双语
+  平台映射。
+
+### 归档
+
+- 将 `orchestrate-delivery-graph`、`global-launch-review`、`multi-agent-coordination`
+  移至 `skills/archive/`；将 worktree 与提交前 rebase 规范并入 `project-governance`。
+- 将 `config/delivery-graph.json` 移至 `config/archive/`、`core/artifact_review.py`
+  移至 `core/legacy/`、`scripts/gate-check.py` 移至 `scripts/archive/`，对应测试移至
+  `tests/legacy/`（默认跳过，可通过 `--run-legacy` 运行）。
+- 将旧版 v2 编号手册（`docs/00–12`、`90`）移至
+  `docs/archive/handbook-v2/`，同时在 `docs/11-governance/` 和 `docs/90-pitfalls/`
+  原位保留中英跳转页。
+- 将 Hermes 与 OpenClaw 映射移至 `docs/archive/platforms/`。
+
 ## [3.1.0] - 2026-08-10
 
 ### 变更

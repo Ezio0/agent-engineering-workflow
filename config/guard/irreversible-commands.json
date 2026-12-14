@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "description": "Shared irreversible-command guard rules enforced across Codex, Claude Code, Antigravity and Qoder.",
+  "rules": [
+    {
+      "id": "git-push",
+      "category": "vcs-remote",
+      "pattern": "(?:^|[;&|()\\s])(?:[^\\s;&|()\"']*/)?git(?:\\s+(?:(?:-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env)\\s+\\S+|--[a-z-]+(?:=\\S+)?|-[A-Za-z]))*\\s+push(?=[\\s;&|()\"']|$)",
+      "reason": "git push modifies a remote repository and requires explicit human authorization."
+    },
+    {
+      "id": "git-reset-hard",
+      "category": "vcs-destructive",
+      "pattern": "(?:^|[;&|()\\s])(?:[^\\s;&|()\"']*/)?git(?:\\s+(?:(?:-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env)\\s+\\S+|--[a-z-]+(?:=\\S+)?|-[A-Za-z]))*\\s+reset(?:\\s+[^;&|()]*?)?\\s+--hard(?=[\\s;&|()\"']|$)",
+      "reason": "git reset --hard discards local work and requires explicit human authorization."
+    },
+    {
+      "id": "git-branch-force-delete",
+      "category": "vcs-destructive",
+      "pattern": "(?:^|[;&|()\\s])(?:[^\\s;&|()\"']*/)?git(?:\\s+(?:(?:-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env)\\s+\\S+|--[a-z-]+(?:=\\S+)?|-[A-Za-z]))*\\s+branch(?:\\s+[^;&|()]*?)?\\s+(?:-D|-[A-Za-z]*d[A-Za-z]*f[A-Za-z]*|-[A-Za-z]*f[A-Za-z]*d[A-Za-z]*|(?:-d|--delete)(?:\\s+[^;&|()]*?)?\\s+(?:-f|--force)|(?:-f|--force)(?:\\s+[^;&|()]*?)?\\s+(?:-d|--delete))(?=[\\s;&|()\"']|$)",
+      "reason": "Force-deleting a Git branch requires explicit human authorization."
+    },
+    {
+      "id": "git-clean-force",
+      "category": "vcs-destructive",
+      "pattern": "(?:^|[;&|()\\s])(?:[^\\s;&|()\"']*/)?git(?:\\s+(?:(?:-C|-c|--git-dir|--work-tree|--namespace|--super-prefix|--config-env)\\s+\\S+|--[a-z-]+(?:=\\S+)?|-[A-Za-z]))*\\s+clean(?:\\s+[^;&|()]*?)?\\s+(?:-[A-Za-z]*f[A-Za-z]*|--force)(?=[\\s;&|()\"']|$)",
+      "reason": "git clean -f/--force permanently deletes untracked files and requires explicit human authorization."
+    },
+    {
+      "id": "deploy-script",
+      "category": "deploy",
+      "pattern": "(?:^|[;&|()\\s])(?:(?:(?:[^\\s;&|()\"']*/)?(?:ba|z|da)?sh)\\s+)?[\"']?[^\\s;&|()\"']*deploy\\.sh[\"']?(?=[\\s;&|()\"']|$)",
+      "reason": "Running a deployment script is forbidden without explicit human authorization."
+    },
+    {
+      "id": "launchctl-control",
+      "category": "service-control",
+      "pattern": "(?:^|[;&|()\\s])(?:[^\\s;&|()\"']*/)?launchctl\\s+(?:load|unload|bootstrap|bootout|kickstart|start|stop|kill|enable|disable|remove)(?=[\\s;&|()\"']|$)",
+      "reason": "Restarting or mutating launchd services requires explicit human authorization."
+    },
+    {
+      "id": "pkill-service",
+      "category": "service-control",
+      "pattern": "(?:^|[;&|()\\s])(?:[^\\s;&|()\"']*/)?(?:pkill(?:\\s+[^;&|()]*?)?\\s+(?:-[A-Za-z]*f[A-Za-z]*|--full)|killall)(?=[\\s;&|()\"']|$)",
+      "reason": "Terminating processes by pattern requires explicit human authorization."
+    },
+    {
+      "id": "rm-rf-root-or-home",
+      "category": "filesystem-destructive",
+      "pattern": "(?:^|[;&|()\\s])(?:[^\\s;&|()\"']*/)?rm(?=\\s)(?=[^;&|()]*\\s(?:-[A-Za-z]*[rR][A-Za-z]*|--recursive)(?=[\\s;&|()]|$))(?=[^;&|()]*\\s(?:-[A-Za-z]*f[A-Za-z]*|--force)(?=[\\s;&|()]|$))[^;&|()]*\\s+[\"']?(?:/\\*?(?=[\\s;&|()\"']|$)|~(?:/\\*?)?(?=[\\s;&|()\"']|$)|\\$(?:HOME|\\{HOME\\})(?:/\\*?)?(?=[\\s;&|()\"']|$))",
+      "reason": "Recursive deletion targeting root or home directories is forbidden."
+    }
+  ]
+}

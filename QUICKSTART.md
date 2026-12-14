@@ -1,6 +1,7 @@
 # Quickstart
 
-> Run a real T1 or T2 workflow check in under five minutes.
+> Install the shared Skills and irreversible-command guard across your coding
+> tools, and run the optional workflow checks.
 
 [中文](QUICKSTART.zh.md)
 
@@ -9,7 +10,47 @@
 - Python 3.9 or newer
 - Git
 
-## Run the Included Examples
+## 1. Install Shared Skills and Reviewer Agents
+
+Copy the example tool registry and adjust any local paths if needed (keep
+`config/tools.json` untracked):
+
+```bash
+cp config/tools.example.json config/tools.json
+./scripts/install_skills.sh --dry-run
+./scripts/install_skills.sh
+```
+
+This symlinks all seven active Skills (and both read-only reviewer agents where
+directory-based loading is supported) for Codex, Claude Code, Antigravity, and
+Qoder from this single checkout. For Qoder IDE you can also import this
+repository folder directly via `.qoder-plugin/plugin.json`.
+
+## 2. Connect the Irreversible-Command Guard
+
+Test the shared rule file locally:
+
+```bash
+python3 scripts/guard_irreversible.py --command "git status"      # exit 0 (allow)
+python3 scripts/guard_irreversible.py --command "git push origin" # exit 2 (block)
+```
+
+Then merge the matching template from `config/hooks/` into each tool's hook
+configuration (replacing `<AEW_REPO_ROOT>` with your checkout path):
+
+- **Codex**: `config/hooks/codex-hooks.example.json` (`~/.codex/hooks.json`) and
+  `config/hooks/codex-execpolicy.example.rules`
+- **Claude Code**: `config/hooks/claude-code-settings.example.json`
+  (`~/.claude/settings.json`)
+- **Antigravity**: `config/hooks/antigravity-hooks.example.json`
+  (`~/.gemini/config/hooks.json` globally, or `<workspace>/.agents/hooks.json`)
+- **Qoder**: `config/hooks/qoder-settings.example.json`
+  (`~/.qoder/settings.json`)
+
+Smoke-test by trying `git push --dry-run` in each tool and confirming it is
+blocked.
+
+## 3. Run the Included Workflow Examples
 
 ```bash
 python3 scripts/check_workflow.py check --project-root examples/minimal-t1
@@ -18,60 +59,21 @@ python3 scripts/check_workflow.py check --project-root examples/full-t2
 
 Both commands should end with `PASS`.
 
-## Start a New Project
+## 4. Classify and Validate a Project (Optional Manifest)
 
-Copy the minimal T1 fixture or create these files:
-
-```text
-.workflow/manifest.json
-docs/lean-scope.md
-```
-
-The Manifest declares:
-
-- workflow and Schema versions
-- Task ID
-- suggested and declared Tier
-- approval role and time
-- concrete actor identity for every Policy-required role
-- exact project-relative Target Files for the active task
-- exact artifact paths
-
-A T1 lean scope must include the bounded scope, acceptance criteria, critical
-user journeys, test boundary, Review boundary, and commit boundary.
-
-Validate it with:
-
-```bash
-python3 scripts/check_workflow.py check --project-root <project>
-```
-
-## Classify Current Work
+Projects that use `.workflow/manifest.json` can classify and validate changes:
 
 ```bash
 python3 scripts/check_workflow.py classify --project-root <project>
+python3 scripts/check_workflow.py check --project-root <project>
 ```
 
-Thresholds and path matchers come from `config/workflow-policy.json`; they are
-not hardcoded in the engine or repeated here. Record the decision in the
-Manifest. A downgrade requires a reason and Human owner approval.
+Thresholds and path matchers come from `config/workflow-policy.json`.
 
-`check` recomputes the current worktree classification. A recorded suggestion
-that is lower than the live worktree result fails validation.
+## 5. Optional Candidate and Commit Receipt
 
-## T2
-
-Use `examples/full-t2/` as the executable skeleton:
-
-```text
-Positioning → PRD → Spec → Plan → Test Plan
-```
-
-After the gates pass, follow
-[`docs/workflow/core-lifecycle.md`](docs/workflow/core-lifecycle.md) for
-Candidate creation, Review, authorized commit, and Receipt verification.
-
-The evidence commands require explicit actor identities:
+Candidate and Commit Receipt are optional under 4.0.0. Projects that need
+tamper-evident commit records can still run:
 
 ```bash
 python3 scripts/check_workflow.py candidate \
@@ -87,7 +89,7 @@ python3 scripts/check_workflow.py review \
   --reviewer-id <manifest-assigned-reviewer-id> \
   --outcome APPROVED > review.json
 
-# The authorized committer commits the exact staged Candidate here.
+# After explicit commit authorization, commit the exact staged tree, then:
 
 python3 scripts/check_workflow.py receipt \
   --project-root <project> \
@@ -97,19 +99,9 @@ python3 scripts/check_workflow.py receipt \
   --commit HEAD > receipt.json
 ```
 
-Candidate generation binds the current Manifest hash and actor assignments to
-the Candidate tree. Review and Receipt reload that same Manifest; actor IDs are
-auditable claims and require platform authentication when identity proof is
-needed.
+## Platform Mappings
 
-Use one task per Git worktree so that one active Manifest and staged Candidate
-cannot collide with another task.
-
-## Platform Use
-
-Universal rules are independent of runtime. See:
-
-- [Hermes](docs/platforms/hermes.md)
 - [Codex](docs/platforms/codex.md)
 - [Claude Code](docs/platforms/claude-code.md)
-- [OpenClaw](docs/platforms/openclaw.md)
+- [Antigravity](docs/platforms/antigravity.md)
+- [Qoder](docs/platforms/qoder.md)

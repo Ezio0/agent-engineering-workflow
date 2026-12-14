@@ -116,6 +116,13 @@ def load_policy(path: Path) -> WorkflowPolicy:
         )
 
     bilingual = _require_mapping(data, "bilingual")
+    commit_evidence = data.get("commit_evidence")
+    if commit_evidence is not None:
+        if not isinstance(commit_evidence, dict):
+            raise PolicyError("commit_evidence must be an object")
+        for key in ("candidate_required", "receipt_required"):
+            if not isinstance(commit_evidence.get(key), bool):
+                raise PolicyError("commit_evidence %s must be boolean" % key)
     return WorkflowPolicy(
         schema_version=data["schema_version"],
         policy_version=policy_version,

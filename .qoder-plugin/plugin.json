@@ -1,0 +1,19 @@
+{
+  "name": "agent-engineering-workflow",
+  "version": "4.0.0",
+  "description": "Platform-neutral engineering standards library with shared skills, independent reviewer agents, and irreversible-action boundaries.",
+  "license": "MIT",
+  "skills": [
+    "./skills/plan-authoring",
+    "./skills/prd-authoring",
+    "./skills/product-positioning",
+    "./skills/project-governance",
+    "./skills/review-gate",
+    "./skills/spec-authoring",
+    "./skills/test-plan-authoring"
+  ],
+  "agents": [
+    "./agents/workflow-artifact-reviewer.md",
+    "./agents/workflow-technical-reviewer.md"
+  ]
+}
